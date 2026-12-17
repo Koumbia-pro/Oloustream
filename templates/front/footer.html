@@ -24,8 +24,9 @@
                 <h4>Services</h4>
                 <ul>
                     <li><a href="{% url 'studio:user_studio_list' %}">Location de studios</a></li>
+                    <li><a href="{% url 'studio:pricing' %}">Tarifs du studio</a></li>
                     <li><a href="{% url 'core:contact' %}?sujet=live">Live streaming</a></li>
-                    <li><a href="{% url 'studio:user_equipment_list' %}">Location de matériel</a></li>
+                    {% if HAS_RENTAL_EQUIPMENT %}<li><a href="{% url 'studio:user_equipment_list' %}">Location de matériel</a></li>{% endif %}
                     <li><a href="{% url 'services_app:user_trainings_list' %}">Formations</a></li>
                     <li><a href="{% url 'services_app:user_offers_list' %}">Offres du moment</a></li>
                 </ul>

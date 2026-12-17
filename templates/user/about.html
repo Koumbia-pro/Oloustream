@@ -44,10 +44,10 @@
                     <span class="about-visual-badge"><strong>2019</strong><small>Depuis, à vos côtés</small></span>
                 </div>
                 <div class="row g-3">
-                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="796" data-prefix="+">0</div><div class="ol-stat-label">projets audiovisuels réalisés</div></div></div></div>
-                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="32" data-prefix="+" data-suffix="M">0</div><div class="ol-stat-label">vues en streaming</div></div></div></div>
-                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="7">0</div><div class="ol-stat-label">pays couverts</div></div></div></div>
-                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="30" data-prefix="+">0</div><div class="ol-stat-label">partenaires clés</div></div></div></div>
+                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="{{ projects_count }}" data-prefix="+">0</div><div class="ol-stat-label">projets audiovisuels réalisés</div></div></div></div>
+                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="{{ streaming_views }}" data-prefix="+" data-suffix="M">0</div><div class="ol-stat-label">vues en streaming</div></div></div></div>
+                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="{{ countries_count }}">0</div><div class="ol-stat-label">pays couverts</div></div></div></div>
+                    <div class="col-6"><div class="ol-card ol-stat h-100 about-stat"><div><div class="ol-stat-value" data-counter="{{ institutional_partners }}" data-prefix="+">0</div><div class="ol-stat-label">partenaires clés</div></div></div></div>
                 </div>
             </div>
         </div>
@@ -162,15 +162,15 @@
 <section class="section section-dark">
     <div class="container">
         <div class="section-head">
-            <div class="eyebrow">Notre impact (2019–2024)</div>
+            <div class="eyebrow">Notre impact depuis {{ founded_year }}</div>
             <h2 class="section-title">Des résultats concrets, reconnus dans la sous-région</h2>
         </div>
         <div class="hero-trust mt-0 pt-0 border-0">
-            <div><div class="num">836</div><div class="lbl">projets audiovisuels réalisés</div></div>
-            <div><div class="num">+29M</div><div class="lbl">vues en streaming</div></div>
-            <div><div class="num">7</div><div class="lbl">pays couverts en Afrique de l'Ouest et Centrale</div></div>
-            <div><div class="num">+30</div><div class="lbl">partenaires institutionnels & stratégiques</div></div>
-            <div><div class="num">4</div><div class="lbl">distinctions, dont Meilleure Agence Digitale du Faso (2024)</div></div>
+            <div><div class="num">{{ projects_count }}+</div><div class="lbl">projets audiovisuels réalisés</div></div>
+            <div><div class="num">{{ streaming_views }} M+</div><div class="lbl">vues en direct</div></div>
+            <div><div class="num">{{ countries_count }}</div><div class="lbl">pays couverts en Afrique de l'Ouest</div></div>
+            <div><div class="num">{{ institutional_partners }}+</div><div class="lbl">partenaires institutionnels</div></div>
+            <div><div class="num">{{ distinctions_count }}</div><div class="lbl">distinctions nationales et internationales, dont Meilleure Agence Digitale du Faso (2024)</div></div>
         </div>
     </div>
 </section>

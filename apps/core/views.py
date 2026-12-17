@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
+from django.db.models import Case, When
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -11,6 +12,8 @@ from django.views.generic import TemplateView
 
 from apps.services_app.models import Partner, Service, Training
 from apps.services_app.models import JobOffer, JobOfferStatusChoices
+from apps.studio import pricing
+from apps.studio.choices import CatalogueBlockChoices
 from apps.studio.models import Equipment, Studio
 
 from .forms import ContactRequestForm
@@ -35,7 +38,12 @@ KEY_FIGURES = {
 def home_view(request):
     services = Service.objects.filter(is_active=True).select_related("category").order_by("name")[:6]
     partners = Partner.objects.filter(active=True).order_by("name")[:12]
-    studios = Studio.objects.filter(is_active=True)[:3]
+    # Les décors sur place, prêts à tourner, passent avant les décors sur mesure
+    studios = (
+        Studio.objects.public()
+        .annotate(block_rank=Case(When(catalogue_block=CatalogueBlockChoices.ON_SITE, then=0), default=1))
+        .order_by("block_rank", "position", "name")[:3]
+    )
     trainings = Training.objects.filter(is_active=True).order_by("start_date")[:3]
 
     context = {
@@ -47,6 +55,7 @@ def home_view(request):
         "home_videos": VideoRealisation.objects.filter(is_published=True, show_on_home=True)[:4],
         "testimonials": Testimonial.objects.filter(is_published=True)[:6],
         "contact_form": ContactRequestForm(),
+        "starting_prices": pricing.starting_prices(),
         **KEY_FIGURES,
     }
     return render(request, "front/home.html", context)
@@ -123,6 +132,10 @@ def _notify_team_of_contact(contact):
 class AboutView(TemplateView):
     template_name = "user/about.html"
 
+    def get_context_data(self, **kwargs):
+        # Mêmes chiffres que l'accueil et la plaquette officielle 2026
+        return {**super().get_context_data(**kwargs), **KEY_FIGURES}
+
 
 class RealisationsView(TemplateView):
     template_name = "user/realisations.html"
@@ -164,6 +177,8 @@ SITEMAP_STATIC_PAGES = [
     ("core:home", "1.0", "weekly"),
     ("core:realisations", "0.9", "weekly"),
     ("studio:user_studio_list", "0.9", "weekly"),
+    ("studio:pricing", "0.9", "monthly"),
+    ("studio:album", "0.8", "monthly"),
     ("core:about", "0.8", "monthly"),
     ("services_app:user_trainings_list", "0.8", "weekly"),
     ("studio:user_equipment_list", "0.7", "weekly"),
@@ -181,7 +196,7 @@ def sitemap_xml(request):
     entries = [(reverse(name), priority, freq) for name, priority, freq in SITEMAP_STATIC_PAGES]
     entries += [
         (reverse("studio:user_studio_detail", args=[pk]), "0.8", "monthly")
-        for pk in Studio.objects.filter(is_active=True).values_list("pk", flat=True)
+        for pk in Studio.objects.public().values_list("pk", flat=True)
     ]
     entries += [
         (reverse("studio:user_equipment_detail", args=[pk]), "0.5", "monthly")

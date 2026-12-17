@@ -29,6 +29,7 @@ OPTIMIZED_IMAGE_FIELDS = [
     ("accounts.User", "avatar"),
     ("core.Testimonial", "photo"),
     ("studio.Studio", "image"),
+    ("studio.StudioPhoto", "image"),
     ("studio.Equipment", "photo"),
     ("services_app.Partner", "logo"),
     ("services_app.Service", "image"),

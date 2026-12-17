@@ -22,4 +22,4 @@ class WhatsappMessageTests(TestCase):
     def test_message_avec_le_nom_du_studio(self):
         studio = make_studio("Studio Podcast")
         text = self.whatsapp_text(reverse("studio:user_studio_detail", args=[studio.pk]))
-        self.assertIn("Le Studio Podcast a retenu mon attention", text)
+        self.assertIn("Je souhaite réserver le décor « Studio Podcast »", text)

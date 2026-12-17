@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.core.utils import send_safely
+from apps.studio import pricing
 
 from .forms import JobApplicationForm, JobApplicationStatusForm, JobOfferForm, OfferApplicationForm
 from .models import (
@@ -72,6 +73,8 @@ def user_offer_list_view(request):
     return render(request, "user/offers/list.html", {
         "offers": offers,
         "user_offer_ids": user_offer_ids,
+        "packs": pricing.PACKS,
+        "packs_year": pricing.CATALOGUE_YEAR,
     })
 
 

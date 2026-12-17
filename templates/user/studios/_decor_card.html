@@ -1,0 +1,42 @@
+{% load humanize %}
+{% comment %}
+Carte d'un décor. Usage : {% include "user/studios/_decor_card.html" with studio=studio starting_prices=starting_prices %}
+Le bouton principal ouvre WhatsApp avec un message propre au décor ; la fiche reste en second choix.
+{% endcomment %}
+<article class="ol-card ol-card-hover ol-media-card decor-card">
+    <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="ol-media" aria-label="Voir le décor {{ studio.name }}">
+        {% if studio.image %}
+        <img src="{{ studio.image.url }}" alt="{{ studio.alt_text }}" loading="lazy" width="1280" height="800">
+        {% else %}
+        <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
+        {% endif %}
+        {% if studio.is_on_site %}
+        <span class="decor-flag is-ready">Prêt à tourner</span>
+        {% else %}
+        <span class="decor-flag is-custom">Visuel d'inspiration</span>
+        {% endif %}
+    </a>
+    <div class="ol-card-body">
+        <h3 class="ol-card-title h5"><a href="{% url 'studio:user_studio_detail' studio.pk %}" class="text-ink">{{ studio.name }}</a></h3>
+        <p class="ol-card-text">{{ studio.summary|default:"Plateau équipé pour vos tournages, podcasts et interviews."|truncatechars:130 }}</p>
+        {% if studio.seating or studio.capacity or studio.area_m2 %}
+        <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+            {% if studio.seating %}<span><i class="fa-solid fa-couch me-1" aria-hidden="true"></i>{{ studio.seating }}</span>{% elif studio.capacity %}<span><i class="fa-solid fa-users me-1" aria-hidden="true"></i>{{ studio.capacity }} pers.</span>{% endif %}
+            {% if studio.area_m2 %}<span><i class="fa-solid fa-ruler-combined me-1" aria-hidden="true"></i>{{ studio.area_m2|floatformat:0 }} m²</span>{% endif %}
+        </div>
+        {% endif %}
+        <div class="ol-price mt-auto">
+            {% if studio.is_on_site and starting_prices %}
+            Dès {{ starting_prices.espace|intcomma }} FCFA <small>HT / heure</small>
+            {% else %}
+            <small>Sur devis</small>
+            {% endif %}
+        </div>
+        <div class="ol-card-actions mt-3">
+            <a href="{{ studio.whatsapp_url }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" aria-label="{% if studio.is_on_site %}Réserver le décor {{ studio.name }} sur WhatsApp{% else %}Demander un devis pour le décor {{ studio.name }} sur WhatsApp{% endif %}">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> {% if studio.is_on_site %}Réserver sur WhatsApp{% else %}Demander un devis{% endif %}
+            </a>
+            <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="btn btn-light btn-sm">Voir la fiche</a>
+        </div>
+    </div>
+</article>

@@ -61,3 +61,44 @@ def confirmation_conflicts(reservation):
         exclude_pk=reservation.pk,
         statuses=[ReservationStatus.CONFIRMED],
     )
+
+
+def merge_studio_photos(studio):
+    """
+    Fiche en double fusionnée dans une autre (« Fusionnée dans ») : ses photos rejoignent la
+    galerie de la fiche gardée, et les fiches déjà fusionnées dans celle-ci suivent le même
+    chemin (pas de redirection en cascade). Retourne le nombre de photos ajoutées.
+    """
+    from .models import Studio, StudioPhoto
+
+    target = studio.merged_into
+    if target is None:
+        return 0
+
+    Studio.objects.filter(merged_into=studio).update(merged_into=target)
+
+    added = 0
+    next_position = (target.photos.order_by("-position").values_list("position", flat=True).first() or 0) + 1
+    known_files = set(target.photos.values_list("image", flat=True))
+    if target.image:
+        known_files.add(target.image.name)
+
+    if studio.image and studio.image.name not in known_files:
+        # Même fichier, sans copie : l'image principale devient une photo de la galerie.
+        StudioPhoto.objects.create(
+            studio=target, image=studio.image.name, alt_text=studio.image_alt,
+            caption=studio.name, position=next_position,
+        )
+        known_files.add(studio.image.name)
+        next_position += 1
+        added += 1
+
+    for photo in studio.photos.all():
+        if photo.image.name in known_files:
+            continue
+        photo.studio = target
+        photo.position = next_position
+        photo.save(update_fields=["studio", "position"])
+        next_position += 1
+        added += 1
+    return added

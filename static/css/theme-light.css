@@ -130,7 +130,7 @@ html[data-theme="light"] body.site .account-nav a.active:not(:is(.hero, .page-he
 html[data-theme="light"] body.site .table:not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual)):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual) *) { color: var(--lt-text); }
 html[data-theme="light"] body.site .table > :not(caption) > * > *:not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual)):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual) *) { border-bottom-color: var(--lt-border); }
 html[data-theme="light"] body.site .table thead th:not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual)):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual) *) { color: var(--lt-ink); }
-html[data-theme="light"] body.site .ol-chip:not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual)):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual) *) { color: var(--lt-text); border-color: var(--lt-border-strong); }
+html[data-theme="light"] body.site .ol-chip:not(.active):not(:hover):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual)):not(:is(.hero, .page-hero:not(.page-hero-light), [class*="-hero"]:not(.page-hero-light), .section-dark, .site-footer, .cta-band, .expertise-feature, .project-type, .gallery-item, .gallery-lightbox, .auth-aside, .video-modal, .ol-media, .about-visual) *) { color: var(--lt-text); border-color: var(--lt-border-strong); }
 html[data-theme="light"] body.site .ol-chip.active,
 html[data-theme="light"] body.site .ol-chip:hover { color: #fff; background: var(--ol-red); border-color: var(--ol-red); }
 
@@ -190,3 +190,27 @@ html[data-theme="light"] .theme-toggle .icon-sun { display: inline; }
 html[data-theme="light"] .theme-toggle .icon-moon { display: none; }
 .theme-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 @media (prefers-reduced-motion: reduce) { .theme-toggle, .theme-toggle:hover { transition: none; transform: none; } }
+
+/* ---------- Catalogue des décors 2027 (page Studios, fiche, album, tarifs) ---------- */
+html[data-theme="light"] body.site .pricing-subnav { background: rgba(255, 255, 255, .96); border-bottom-color: var(--lt-border); }
+html[data-theme="light"] body.site .pricing-subnav a { color: var(--lt-text); }
+html[data-theme="light"] body.site .pricing-subnav a:hover,
+html[data-theme="light"] body.site .pricing-subnav a:focus-visible { color: var(--lt-ink); }
+html[data-theme="light"] body.site :is(.pricing-total, .pricing-facts dt, .pricing-rules dt, .album-decor-num) { color: var(--lt-red-text); }
+html[data-theme="light"] body.site .pricing-table thead th { background: rgba(239, 43, 31, .07); color: var(--lt-ink); }
+html[data-theme="light"] body.site .calc-option input:checked + span { background: rgba(239, 43, 31, .07); }
+html[data-theme="light"] body.site .decor-gallery-main { background: var(--lt-bg-alt); }
+html[data-theme="light"] body.site .pricing-table { --bs-table-color: var(--lt-text); --bs-table-border-color: var(--lt-border); }
+html[data-theme="light"] body.site .pricing-table :is(thead th, tbody th) { --bs-table-color: var(--lt-ink); }
+html[data-theme="light"] body.site .pricing-table a { color: var(--lt-red-text); }
+html[data-theme="light"] body.site .pricing-calc .form-check-input { background-color: #fff; border-color: var(--lt-border-strong); }
+html[data-theme="light"] body.site .pricing-calc .form-check-input:checked { background-color: #ef2b1f; border-color: #ef2b1f; }
+html[data-theme="light"] body.site:is(.pricing-page, .studios-page, .studio-detail-page) .section:not(.section-dark) .btn-outline-light {
+    --bs-btn-color: var(--lt-ink);
+    --bs-btn-border-color: var(--lt-border-strong);
+    --bs-btn-hover-color: var(--lt-ink);
+    --bs-btn-hover-bg: rgba(23, 13, 12, .06);
+    --bs-btn-hover-border-color: #c9b9b5;
+    --bs-btn-active-color: var(--lt-ink);
+    --bs-btn-active-bg: rgba(23, 13, 12, .1);
+}

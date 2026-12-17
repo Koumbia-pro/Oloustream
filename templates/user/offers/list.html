@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Offres et promotions — Oloustream{% endblock %}
 {% block meta_description %}Profitez des offres promotionnelles Oloustream sur nos services : live streaming, captation vidéo, location de studio et plus encore.{% endblock %}
@@ -12,7 +13,7 @@
         <span class="about-kicker">Offres · Oloustream</span>
         <h1>Donnez plus de portée à vos projets.</h1>
         <p>Des conditions préférentielles sur nos services, pour une durée limitée. Manifestez votre intérêt : notre équipe revient vers vous.</p>
-        <a href="#offres-en-cours" class="btn btn-primary btn-lg mt-3">Découvrir les offres <i class="fa-solid fa-arrow-down ms-2" aria-hidden="true"></i></a>
+        <a href="{% if offers %}#offres-en-cours{% else %}#packs-studio{% endif %}" class="btn btn-primary btn-lg mt-3">Découvrir les offres <i class="fa-solid fa-arrow-down ms-2" aria-hidden="true"></i></a>
     </div>
 </section>
 
@@ -54,13 +55,34 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="ol-card ol-empty">
-            <div class="ol-empty-icon"><i class="fa-solid fa-tags" aria-hidden="true"></i></div>
-            <h3>Aucune offre en cours</h3>
-            <p class="mb-3">Revenez bientôt ou demandez-nous un devis personnalisé.</p>
-            <a href="{% url 'core:contact' %}" class="btn btn-primary btn-sm">Demander un devis</a>
-        </div>
+        <p class="mb-0">Pas d'offre limitée en ce moment. Les packs du studio ci-dessous restent valables toute l'année.</p>
         {% endif %}
+    </div>
+</section>
+
+<section class="section section-alt" id="packs-studio">
+    <div class="container">
+        <div class="section-head offers-section-head">
+            <span class="about-kicker">Packs du studio {{ packs_year }}</span>
+            <h2>Une seule vidéo ne suffira pas ?</h2>
+            <p>Plusieurs vidéos tournées en une séance, à prix réduit. Prix en FCFA hors taxes ; les remises et les packs ne se cumulent pas.</p>
+        </div>
+        <div class="row g-4">
+            {% for pack in packs %}
+            <div class="col-md-6 col-xl-4">
+                <article class="ol-card ol-card-body h-100 pack-card">
+                    <p class="small-caps text-muted mb-1">{{ pack.for }}</p>
+                    <h3 class="h5 mb-2">{{ pack.name }}</h3>
+                    <p class="ol-card-text flex-grow-1">{{ pack.content }}</p>
+                    <p class="mb-0"><span class="ol-price">{{ pack.price|intcomma }} F <small>HT</small></span> <del class="text-muted small">au lieu de {{ pack.instead|intcomma }} F</del></p>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{{ WHATSAPP_URL }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Réserver un pack</a>
+            <a href="{% url 'studio:pricing' %}#packs" class="btn btn-light">Tous les tarifs du studio</a>
+        </div>
     </div>
 </section>
 {% endblock %}

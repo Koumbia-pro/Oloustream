@@ -70,9 +70,12 @@
         {% else %}
         <div class="ol-card ol-empty">
             <div class="ol-empty-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></div>
-            <h3>Aucun matériel disponible pour le moment</h3>
-            <p class="mb-3">Notre parc est actuellement en tournage. Contactez-nous pour connaître les prochaines disponibilités.</p>
-            <a href="{% url 'core:contact' %}" class="btn btn-primary btn-sm">Nous contacter</a>
+            <h3>Location de matériel sur devis</h3>
+            <p class="mb-3">Notre parc part souvent en tournage. Dites-nous ce qu'il vous faut et la date : nous vous répondons sur WhatsApp. Pour filmer au studio, la formule Tournage comprend caméras, micros et technicien.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a href="{{ WHATSAPP_URL }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Demander un devis</a>
+                <a href="{% url 'studio:pricing' %}#formule-tournage" class="btn btn-light btn-sm">Formule Tournage</a>
+            </div>
         </div>
         {% endif %}
     </div>
