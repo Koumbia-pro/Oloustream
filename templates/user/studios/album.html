@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Nos décors sur place — Album photo du studio Oloustream{% endblock %}
+{% block meta_description %}Sept décors, une seule adresse à Ouaga 2000. Parcourez l'album photo du studio Oloustream, repérez l'ambiance qui vous va et réservez sur WhatsApp.{% endblock %}
+{% block og_title %}Nos décors sur place — Studio Oloustream{% endblock %}
+{% block og_description %}Parcourez l'album, repérez l'ambiance qui vous va, puis dites-nous quand vous venez.{% endblock %}
+{% block og_image %}{% if albums %}{{ SITE_URL }}{{ albums.0.photos.0.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block body_class %}studios-page album-page{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li><li class="breadcrumb-item"><a href="{% url 'studio:user_studio_list' %}">Studios</a></li><li class="breadcrumb-item active" aria-current="page">Album photo</li></ol></nav>
+        <h1>Nos décors sur place</h1>
+        <p>{% if albums|length > 1 %}{{ albums|length|apnumber|capfirst }} décors, une seule adresse.{% endif %} Parcourez l'album, repérez l'ambiance qui vous va, puis dites-nous quand vous venez. Visuels retouchés, mobilier et lumière ajustables selon votre projet.</p>
+        {% if albums|length > 1 %}
+        <nav class="album-index" aria-label="Décors de l'album">
+            {% for album in albums %}<a href="#decor-{{ album.studio.pk }}" class="ol-chip">{{ forloop.counter|stringformat:"02d" }} · {{ album.studio.name }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% for album in albums %}
+        <article class="album-decor" id="decor-{{ album.studio.pk }}" aria-labelledby="decor-title-{{ album.studio.pk }}">
+            <header class="album-decor-head">
+                <span class="album-decor-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                <div>
+                    <h2 class="h3 mb-1" id="decor-title-{{ album.studio.pk }}">{{ album.studio.name }}</h2>
+                    {% if album.studio.tagline %}<p class="text-muted mb-0">{{ album.studio.tagline }}</p>{% endif %}
+                </div>
+                <div class="album-decor-actions">
+                    <a href="{{ album.studio.whatsapp_url }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Réserver ce décor</a>
+                    <a href="{% url 'studio:user_studio_detail' album.studio.pk %}" class="btn btn-light btn-sm">Voir la fiche</a>
+                </div>
+            </header>
+            <div class="album-grid{% if album.photos|length == 1 %} is-single{% endif %}">
+                {% for photo in album.photos %}
+                <figure class="album-photo{% if forloop.first %} is-lead{% endif %}">
+                    <a href="{{ photo.url }}" target="_blank" rel="noopener" aria-label="Agrandir : {{ photo.caption|default:photo.alt }}">
+                        <img src="{{ photo.url }}" alt="{{ photo.alt }}" loading="{% if forloop.parentloop.first and forloop.first %}eager{% else %}lazy{% endif %}">
+                    </a>
+                    {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                </figure>
+                {% endfor %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="ol-card ol-empty">
+            <div class="ol-empty-icon"><i class="fa-regular fa-images" aria-hidden="true"></i></div>
+            <h3>L'album arrive bientôt</h3>
+            <p class="mb-3">Les photos de nos décors sont en cours de préparation. Découvrez en attendant la page Studios.</p>
+            <a href="{% url 'studio:user_studio_list' %}" class="btn btn-primary btn-sm">Voir les studios</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section-sm section-alt">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-8">
+                <h2 class="h4 mb-2">Vous avez repéré votre décor ?</h2>
+                <p class="text-muted mb-0">Envoyez-nous la formule, le sujet de la vidéo, le nombre de personnes, la durée et deux créneaux possibles. Nous confirmons le prix et la date.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+                <a href="{{ WHATSAPP_URL }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Je réserve mon décor</a>
+                <a href="{% url 'studio:pricing' %}" class="btn btn-light">Voir les tarifs</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

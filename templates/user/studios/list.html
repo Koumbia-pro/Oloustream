@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load humanize %}
 
-{% block title %}Location de studios — Oloustream{% endblock %}
-{% block meta_description %}Réservez un studio vidéo, audio / podcast ou photo équipé à Ouagadougou avec Oloustream : plateaux professionnels, éclairage et accompagnement technique.{% endblock %}
+{% block title %}Studios et décors à Ouagadougou — Oloustream{% endblock %}
+{% block meta_description %}Choisissez votre décor au studio Oloustream, Ouaga 2000 : plateaux prêts à tourner pour podcast, interview et vidéo, lumière comprise. Réservation sur WhatsApp.{% endblock %}
 {% block body_class %}studios-page{% endblock %}
 
 {% block content %}
@@ -10,82 +10,81 @@
     <div class="studios-hero-media" aria-hidden="true"></div>
     <div class="container studios-hero-content">
         <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Studios</li></ol></nav>
-        <span class="about-kicker">Des espaces pensés pour créer</span>
-        <h1>Votre prochaine production commence ici.</h1>
-        <p>Des plateaux vidéo, podcast et photo prêts à accueillir vos idées, avec l’équipement et l’accompagnement technique qu’il vous faut.</p>
-        <a href="#catalogue-studios" class="btn btn-primary btn-lg mt-3">Explorer les studios <i class="fa-solid fa-arrow-down"></i></a>
+        <span class="about-kicker">Studio Oloustream, Ouaga 2000</span>
+        <h1>Choisissez votre décor. Asseyez-vous. On tourne.</h1>
+        <p>Nos décors sont installés à Ouaga 2000, lumière comprise. Choisissez celui qui vous ressemble, envoyez-nous votre date sur WhatsApp et venez avec ce que vous avez à dire.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="#catalogue-studios" class="btn btn-primary btn-lg">Voir les décors <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+            <a href="{% url 'studio:pricing' %}" class="btn btn-outline-light btn-lg">Tarifs et calculateur</a>
+        </div>
+        <p class="studios-hero-meta"><i class="fa-regular fa-clock" aria-hidden="true"></i> Ouvert {{ opening }}</p>
     </div>
 </section>
 
 <section class="section studios-catalogue" id="catalogue-studios">
     <div class="container">
-        {% if studios %}
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filtrer par type de studio">
-                <button type="button" class="ol-chip active" data-filter="" aria-pressed="true">Tous</button>
-                <button type="button" class="ol-chip" data-filter="VIDEO" aria-pressed="false">Vidéo</button>
-                <button type="button" class="ol-chip" data-filter="AUDIO" aria-pressed="false">Audio / podcast</button>
-                <button type="button" class="ol-chip" data-filter="PHOTO" aria-pressed="false">Photo</button>
-                <button type="button" class="ol-chip" data-filter="MULTI" aria-pressed="false">Multi-usage</button>
-            </div>
-            <small class="text-muted" id="studios-count" aria-live="polite">{{ studios|length }} studio{{ studios|length|pluralize }}</small>
+        <div class="price-strip mb-4">
+            <a href="{% url 'studio:pricing' %}#formule-espace"><strong>Espace</strong><span>dès {{ starting_prices.espace|intcomma }} F / h</span></a>
+            <a href="{% url 'studio:pricing' %}#formule-tournage"><strong>Tournage</strong><span>dès {{ starting_prices.tournage|intcomma }} F / h</span></a>
+            <a href="{% url 'studio:pricing' %}#formule-all-in-one"><strong>All in One</strong><span>dès {{ starting_prices.allinone|intcomma }} F la vidéo</span></a>
+            <p class="small text-muted mb-0">Le prix dépend de la formule et de l'usage de la vidéo, pas du décor. Prix HT, tarif Créateur.</p>
         </div>
 
-        <div class="row g-4">
-            {% for studio in studios %}
-            <div class="col-md-6 col-lg-4" data-item data-category="{{ studio.studio_type }}">
-                <article class="ol-card ol-card-hover ol-media-card">
-                    <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="ol-media" aria-label="Voir le studio {{ studio.name }}">
-                        {% if studio.image %}
-                        <img src="{{ studio.image.url }}" alt="{{ studio.name }}" loading="lazy">
-                        {% else %}
-                        <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
-                        {% endif %}
-                        <span class="badge-float ol-badge no-dot bg-white">{{ studio.get_studio_type_display }}</span>
-                    </a>
-                    <div class="ol-card-body">
-                        <h2 class="ol-card-title h5"><a href="{% url 'studio:user_studio_detail' studio.pk %}" class="text-ink">{{ studio.name }}</a></h2>
-                        <p class="small text-muted mb-2">
-                            <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>
-                            {% if studio.city or studio.address %}{{ studio.address }}{% if studio.city and studio.address %}, {% endif %}{{ studio.city }}{% else %}Localisation communiquée à la réservation{% endif %}
-                        </p>
-                        <p class="ol-card-text">{{ studio.description|default:"Studio professionnel équipé pour vos tournages, podcasts et livestreams."|truncatechars:120 }}</p>
-                        <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
-                            {% if studio.capacity %}<span><i class="fa-solid fa-users me-1" aria-hidden="true"></i>{{ studio.capacity }} pers.</span>{% endif %}
-                            {% if studio.area_m2 %}<span><i class="fa-solid fa-ruler-combined me-1" aria-hidden="true"></i>{{ studio.area_m2|floatformat:0 }} m²</span>{% endif %}
-                            {% if studio.lighting_included %}<span><i class="fa-solid fa-lightbulb me-1" aria-hidden="true"></i>Éclairage inclus</span>{% endif %}
-                        </div>
-                        <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
-                            <div class="ol-price">
-                                {% if studio.price_per_hour %}
-                                {{ studio.price_per_hour|floatformat:0|intcomma }} FCFA <small>/ heure</small>
-                                {% else %}
-                                <small>Tarif sur devis</small>
-                                {% endif %}
-                            </div>
-                            {% if studio.discount_percent %}<span class="ol-badge ol-badge-gold no-dot">-{{ studio.discount_percent }} %</span>{% endif %}
-                        </div>
-                        <div class="ol-card-actions mt-3">
-                            <a href="{% url 'studio:user_studio_project_reservation' studio.pk %}" class="btn btn-primary btn-sm">Réserver</a>
-                            <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="btn btn-light btn-sm">Voir la fiche</a>
-                        </div>
-                    </div>
-                </article>
+        {% if studios %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filtrer les décors">
+                <button type="button" class="ol-chip active" data-filter="" aria-pressed="true">Tous</button>
+                {% for value, label in usage_filters %}
+                <button type="button" class="ol-chip" data-filter="{{ value }}" aria-pressed="false">{{ label }}</button>
+                {% endfor %}
             </div>
-            {% endfor %}
+            <small class="text-muted" id="studios-count" aria-live="polite">{% if on_site_studios %}{{ on_site_studios|length }} décor{{ on_site_studios|length|pluralize }} prêt{{ on_site_studios|length|pluralize }} à tourner{% else %}{{ custom_studios|length }} décor{{ custom_studios|length|pluralize }} sur mesure{% endif %}</small>
         </div>
+
+        {% if on_site_studios %}
+        <div class="decor-block" data-block="ON_SITE">
+            <div class="decor-block-head">
+                <h2 class="h3 mb-1">Sur place, prêts à tourner</h2>
+                <p class="text-muted mb-0">Ces décors sont au studio. Les photos montrent les meubles et les ambiances que vous retrouverez le jour du tournage.</p>
+                <p class="small text-muted mb-0 mt-1">Visuels retouchés. Le mobilier et la lumière s'ajustent à votre projet. <a href="{% url 'studio:album' %}">Voir l'album photo</a></p>
+            </div>
+            <div class="row g-4">
+                {% for studio in on_site_studios %}
+                <div class="col-md-6 col-lg-4" data-item data-tags="{{ studio.usage_tags }}">
+                    {% include "user/studios/_decor_card.html" with studio=studio starting_prices=starting_prices %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if custom_studios %}
+        <div class="decor-block" data-block="CUSTOM">
+            <div class="decor-block-head">
+                <h2 class="h3 mb-1">Décors sur mesure, sur devis</h2>
+                <p class="text-muted mb-0">Vous avez une autre image en tête ? Ces visuels servent d'inspiration. Nous étudions l'installation, le délai et le budget avec vous.</p>
+            </div>
+            <div class="row g-4">
+                {% for studio in custom_studios %}
+                <div class="col-md-6 col-lg-4" data-item data-tags="{{ studio.usage_tags }}">
+                    {% include "user/studios/_decor_card.html" with studio=studio starting_prices=starting_prices %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
 
         <div class="ol-card ol-empty mt-4" id="filter-empty" hidden>
             <div class="ol-empty-icon"><i class="fa-solid fa-filter" aria-hidden="true"></i></div>
-            <h3>Aucun studio de ce type</h3>
-            <p class="mb-0">Essayez un autre type de studio ou contactez-nous pour un besoin spécifique.</p>
+            <h3>Aucun décor pour ce filtre</h3>
+            <p class="mb-0">Essayez un autre filtre, ou décrivez-nous votre projet sur WhatsApp : nous vous proposerons une configuration.</p>
         </div>
         {% else %}
         <div class="ol-card ol-empty">
             <div class="ol-empty-icon"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
-            <h3>Aucun studio disponible pour le moment</h3>
-            <p class="mb-3">Contactez-nous pour organiser votre tournage ou votre enregistrement.</p>
-            <a href="{% url 'core:contact' %}?sujet=studio" class="btn btn-primary btn-sm">Nous contacter</a>
+            <h3>Nos décors arrivent bientôt</h3>
+            <p class="mb-3">Écrivez-nous sur WhatsApp pour organiser votre tournage ou votre enregistrement.</p>
+            <a href="{{ WHATSAPP_URL }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Écrire sur WhatsApp</a>
         </div>
         {% endif %}
     </div>
@@ -96,10 +95,10 @@
         <div class="row g-4 align-items-center">
             <div class="col-lg-8">
                 <h2 class="h4 mb-2">Un projet particulier ?</h2>
-                <p class="text-muted mb-0">Décor sur mesure, équipe technique, montage, livraison express : décrivez votre besoin, nous vous proposons une configuration adaptée.</p>
+                <p class="text-muted mb-0">Décor sur mesure, maquillage, montage, livraison express : décrivez votre besoin, nous vous proposons une configuration et un prix. Vous préférez un formulaire ? <a href="{% url 'studio:user_project_reservation_create' %}">Réservez depuis votre espace client</a>.</p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <a href="{% url 'core:contact' %}?sujet=studio" class="btn btn-dark">Poser une question <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="{{ WHATSAPP_URL }}" class="btn btn-dark" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Poser une question</a>
             </div>
         </div>
     </div>
@@ -111,24 +110,36 @@
 <script nonce="{{ csp_nonce }}">
 (function () {
     var chips = document.querySelectorAll("[data-filter]");
-    var items = document.querySelectorAll("[data-item]");
+    var blocks = document.querySelectorAll("[data-block]");
     var empty = document.getElementById("filter-empty");
     var count = document.getElementById("studios-count");
+    function plural(n, word) { return n + " " + word + (n > 1 ? "s" : ""); }
     chips.forEach(function (chip) {
         chip.addEventListener("click", function () {
             var value = chip.getAttribute("data-filter");
-            var visible = 0;
+            var totals = { ON_SITE: 0, CUSTOM: 0 };
             chips.forEach(function (c) {
                 c.classList.toggle("active", c === chip);
                 c.setAttribute("aria-pressed", c === chip ? "true" : "false");
             });
-            items.forEach(function (item) {
-                var show = !value || item.getAttribute("data-category") === value;
-                item.hidden = !show;
-                if (show) visible++;
+            blocks.forEach(function (block) {
+                var visible = 0;
+                block.querySelectorAll("[data-item]").forEach(function (item) {
+                    var tags = (item.getAttribute("data-tags") || "").split(" ");
+                    var show = !value || tags.indexOf(value) !== -1;
+                    item.hidden = !show;
+                    if (show) visible++;
+                });
+                block.hidden = visible === 0;
+                totals[block.getAttribute("data-block")] = visible;
             });
-            if (empty) empty.hidden = visible > 0;
-            if (count) count.textContent = visible + " studio" + (visible > 1 ? "s" : "");
+            if (empty) empty.hidden = totals.ON_SITE + totals.CUSTOM > 0;
+            if (count) {
+                var parts = [];
+                if (totals.ON_SITE) parts.push(plural(totals.ON_SITE, "décor") + (totals.ON_SITE > 1 ? " prêts" : " prêt") + " à tourner");
+                if (totals.CUSTOM) parts.push(totals.CUSTOM + " sur mesure");
+                count.textContent = parts.length ? parts.join(" · ") : "Aucun décor";
+            }
         });
     });
 })();

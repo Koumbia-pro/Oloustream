@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Oloustream — Studios, live streaming et production audiovisuelle au Burkina Faso{% endblock %}
 {% block meta_description %}Oloustream crée des expériences audiovisuelles à fort impact au Burkina Faso : studios, podcasts, production vidéo, live streaming, matériel et formations.{% endblock %}
@@ -66,39 +66,20 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
             <div class="section-head mb-0">
                 <div class="eyebrow">Nos studios</div>
-                <h2 class="section-title">Des plateaux professionnels, prêts à tourner</h2>
-                <p class="section-lead">Artistes, podcasteurs, entreprises ou institutions : réservez un studio équipé et accompagné.</p>
+                <h2 class="section-title">Choisissez votre décor. Asseyez-vous. On tourne.</h2>
+                <p class="section-lead">Des décors installés à Ouaga 2000, lumière comprise. Espace dès {{ starting_prices.espace|intcomma }} FCFA HT de l'heure, réservation sur WhatsApp.</p>
             </div>
-            <a href="{% url 'studio:user_studio_list' %}" class="btn btn-light">Tous les studios <i class="fa-solid fa-arrow-right"></i></a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'studio:pricing' %}" class="btn btn-outline-light">Tarifs 2027</a>
+                <a href="{% url 'studio:user_studio_list' %}" class="btn btn-light">Tous les décors <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
         </div>
 
         {% if studios %}
         <div class="row g-4">
             {% for studio in studios %}
             <div class="col-md-6 col-lg-4">
-                <article class="ol-card ol-card-hover ol-media-card">
-                    <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="ol-media">
-                        {% if studio.image %}
-                        <img src="{{ studio.image.url }}" alt="{{ studio.name }}" loading="lazy">
-                        {% else %}
-                        <div class="ol-media-placeholder"><i class="fa-solid fa-video"></i></div>
-                        {% endif %}
-                        <span class="badge-float ol-badge no-dot bg-white">{{ studio.get_studio_type_display }}</span>
-                    </a>
-                    <div class="ol-card-body">
-                        <h3 class="ol-card-title"><a href="{% url 'studio:user_studio_detail' studio.pk %}" class="text-ink">{{ studio.name }}</a></h3>
-                        <p class="ol-card-text">{{ studio.description|default:"Studio professionnel équipé pour vos tournages, podcasts et livestreams."|truncatechars:120 }}</p>
-                        <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
-                            {% if studio.capacity %}<span><i class="fa-solid fa-users me-1"></i>{{ studio.capacity }} pers.</span>{% endif %}
-                            {% if studio.area_m2 %}<span><i class="fa-solid fa-ruler-combined me-1"></i>{{ studio.area_m2|floatformat:0 }} m²</span>{% endif %}
-                            {% if studio.city %}<span><i class="fa-solid fa-location-dot me-1"></i>{{ studio.city }}</span>{% endif %}
-                        </div>
-                        <div class="ol-card-actions">
-                            <a href="{% url 'studio:user_studio_project_reservation' studio.pk %}" class="btn btn-primary btn-sm">Réserver</a>
-                            <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="btn btn-light btn-sm">Détails</a>
-                        </div>
-                    </div>
-                </article>
+                {% include "user/studios/_decor_card.html" with studio=studio starting_prices=starting_prices %}
             </div>
             {% endfor %}
         </div>

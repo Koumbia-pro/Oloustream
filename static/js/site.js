@@ -138,6 +138,13 @@
         target.src = URL.createObjectURL(input.files[0]);
         target.hidden = false;
     });
+
+    // Compteur de caractères : <span data-char-count="id_du_champ">
+    document.querySelectorAll("[data-char-count]").forEach(function (counter) {
+        var field = document.getElementById(counter.getAttribute("data-char-count"));
+        if (!field) return;
+        field.addEventListener("input", function () { counter.textContent = field.value.length; });
+    });
     // Filtres de la page Réalisations.
     document.querySelectorAll("[data-realisation-filter]").forEach(function (filterButton) {
         filterButton.addEventListener("click", function () {

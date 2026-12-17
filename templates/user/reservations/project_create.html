@@ -154,7 +154,7 @@
                         <aside class="ol-card ol-media-card" aria-label="Studio sélectionné">
                             <div class="ol-media">
                                 {% if studio.image %}
-                                <img src="{{ studio.image.url }}" alt="{{ studio.name }}">
+                                <img src="{{ studio.image.url }}" alt="{{ studio.alt_text }}">
                                 {% else %}
                                 <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
                                 {% endif %}
@@ -163,14 +163,16 @@
                             <div class="ol-card-body">
                                 <h2 class="ol-card-title h6">{{ studio.name }}</h2>
                                 {% if studio.address or studio.city %}<p class="small text-muted mb-3"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>{{ studio.address }}{% if studio.address and studio.city %}, {% endif %}{{ studio.city }}</p>{% endif %}
+                                {% if studio.seating or studio.capacity or studio.area_m2 %}
                                 <dl class="ol-meta small mb-3">
-                                    <dt>Superficie</dt><dd>{% if studio.area_m2 %}{{ studio.area_m2|floatformat:0 }} m²{% else %}—{% endif %}</dd>
-                                    <dt>Capacité</dt><dd>{% if studio.capacity %}{{ studio.capacity }} pers.{% else %}—{% endif %}</dd>
-                                    {% if studio.opening_hours %}<dt>Horaires</dt><dd>{{ studio.opening_hours }}</dd>{% endif %}
+                                    {% if studio.seating %}<dt>Assises</dt><dd>{{ studio.seating }}</dd>{% elif studio.capacity %}<dt>Capacité</dt><dd>{{ studio.capacity }} pers.</dd>{% endif %}
+                                    {% if studio.area_m2 %}<dt>Superficie</dt><dd>{{ studio.area_m2|floatformat:0 }} m²</dd>{% endif %}
                                 </dl>
+                                {% endif %}
                                 <div class="ol-price">
-                                    {% if studio.price_per_hour %}{{ studio.price_per_hour|floatformat:0|intcomma }} FCFA <small>/ heure</small>{% else %}<small>Tarif sur devis</small>{% endif %}
+                                    {% if studio.is_on_site %}Dès {{ starting_prices.espace|intcomma }} FCFA <small>HT / heure</small>{% else %}<small>Sur devis</small>{% endif %}
                                 </div>
+                                <a href="{% url 'studio:pricing' %}" class="link-arrow small mt-2" target="_blank" rel="noopener">Tarifs et calculateur <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                                 <a href="{% url 'studio:user_studio_detail' studio.pk %}" class="link-arrow small mt-3">Voir la fiche du studio <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </aside>

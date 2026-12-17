@@ -30,10 +30,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Studio Oloustream à Ouagadougou">
+    {# X (Twitter) reprend og:title, og:description et og:image : pas de balises twitter:* en double. #}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}{{ self.title }}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Studios, live streaming, captation et formations audiovisuelles à Ouagadougou.{% endblock %}">
-    <meta name="twitter:image" content="{% block twitter_image %}{{ SITE_URL }}{% static 'img/og-oloustream.jpg' %}{% endblock %}">
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'img/icone-oloustream-192.png' %}">
     <link rel="apple-touch-icon" href="{% static 'img/icone-oloustream-192.png' %}">
 
@@ -87,14 +85,20 @@
                             <span class="icon"><i class="fa-solid fa-video"></i></span>
                             <span><strong>Location de studios</strong><small>Plateaux équipés pour podcasts, interviews et émissions</small></span>
                         </a>
+                        <a class="mega-link" href="{% url 'studio:pricing' %}">
+                            <span class="icon"><i class="fa-solid fa-calculator"></i></span>
+                            <span><strong>Tarifs du studio 2027</strong><small>Formules, packs et calculateur de prix</small></span>
+                        </a>
                         <a class="mega-link" href="{% url 'core:contact' %}?sujet=live">
                             <span class="icon"><i class="fa-solid fa-tower-broadcast"></i></span>
                             <span><strong>Live streaming</strong><small>Diffusion multicaméra de vos événements</small></span>
                         </a>
+                        {% if HAS_RENTAL_EQUIPMENT %}
                         <a class="mega-link" href="{% url 'studio:user_equipment_list' %}">
                             <span class="icon"><i class="fa-solid fa-camera"></i></span>
                             <span><strong>Location de matériel</strong><small>Caméras, son, lumière et régie</small></span>
                         </a>
+                        {% endif %}
                         <a class="mega-link" href="{% url 'services_app:user_trainings_list' %}">
                             <span class="icon"><i class="fa-solid fa-graduation-cap"></i></span>
                             <span><strong>Formations</strong><small>Ateliers pratiques aux métiers de l'audiovisuel</small></span>
@@ -176,8 +180,9 @@
                 <a href="{% url 'core:home' %}"><i class="fa-solid fa-house"></i> Accueil</a>
                 <div class="nav-group-title small-caps text-muted">Nos services</div>
                 <a href="{% url 'studio:user_studio_list' %}"><i class="fa-solid fa-video"></i> Location de studios</a>
+                <a href="{% url 'studio:pricing' %}"><i class="fa-solid fa-calculator"></i> Tarifs du studio</a>
                 <a href="{% url 'core:contact' %}?sujet=live"><i class="fa-solid fa-tower-broadcast"></i> Live streaming</a>
-                <a href="{% url 'studio:user_equipment_list' %}"><i class="fa-solid fa-camera"></i> Location de matériel</a>
+                {% if HAS_RENTAL_EQUIPMENT %}<a href="{% url 'studio:user_equipment_list' %}"><i class="fa-solid fa-camera"></i> Location de matériel</a>{% endif %}
                 <a href="{% url 'services_app:user_trainings_list' %}"><i class="fa-solid fa-graduation-cap"></i> Formations</a>
                 <a href="{% url 'services_app:user_offers_list' %}"><i class="fa-solid fa-tags"></i> Offres du moment</a>
                 <div class="nav-group-title small-caps text-muted">Oloustream</div>

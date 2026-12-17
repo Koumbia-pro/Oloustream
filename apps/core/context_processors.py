@@ -1,6 +1,7 @@
 from urllib.parse import quote
 
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 
 WHATSAPP_NUMBER = "22664093196"
 
@@ -28,12 +29,22 @@ WHATSAPP_PAGE_MESSAGES = {
         "Vos formations m'intéressent beaucoup ! J'aimerais connaître les prochaines dates "
         "et les modalités d'inscription."
     ),
+    "studio:pricing": (
+        "Bonjour l'équipe Oloustream 🎙️\n"
+        "J'ai consulté vos tarifs 2027 et je souhaite réserver le studio.\n"
+        "• Formule (Espace, Tournage ou All in One) : …\n"
+        "• Sujet et usage de la vidéo : …\n"
+        "• Nombre de personnes à l'image : …\n"
+        "• Durée souhaitée et décor repéré : …\n"
+        "• Jour et heure, avec une seconde possibilité : …"
+    ),
     "core:realisations": (
         "Bonjour l'équipe Oloustream 🎬\n"
         "J'ai adoré vos réalisations ! J'aimerais un devis pour un projet du même type : …"
     ),
 }
 WHATSAPP_PAGE_MESSAGES["studio:user_equipment_detail"] = WHATSAPP_PAGE_MESSAGES["studio:user_equipment_list"]
+WHATSAPP_PAGE_MESSAGES["studio:album"] = WHATSAPP_PAGE_MESSAGES["studio:pricing"]
 
 
 def whatsapp_message_for(request):
@@ -43,13 +54,9 @@ def whatsapp_message_for(request):
     if view_name == "studio:user_studio_detail":
         from apps.studio.models import Studio
 
-        name = Studio.objects.filter(pk=match.kwargs.get("pk"), is_active=True).values_list("name", flat=True).first()
-        if name:
-            return (
-                "Bonjour l'équipe Oloustream 🎙️\n"
-                f"Le {name} a retenu mon attention. J'aimerais connaître ses disponibilités "
-                "et ses tarifs pour le … Merci !"
-            )
+        studio = Studio.objects.public().filter(pk=match.kwargs.get("pk")).first()
+        if studio:
+            return studio.whatsapp_message
     return WHATSAPP_PAGE_MESSAGES.get(view_name, WHATSAPP_DEFAULT_MESSAGE)
 
 
@@ -73,7 +80,17 @@ def site_settings(request):
         },
         "SITE_URL": settings.SITE_URL,
         "WHATSAPP_URL": f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(whatsapp_message_for(request))}",
+        # Le lien « Location de matériel » disparaît des menus tant qu'aucun matériel n'est proposé
+        # (évalué une seule fois par page, et seulement si un gabarit l'utilise).
+        "HAS_RENTAL_EQUIPMENT": SimpleLazyObject(_has_rental_equipment),
     }
+
+
+def _has_rental_equipment():
+    from apps.studio.choices import EquipmentStatus
+    from apps.studio.models import Equipment
+
+    return Equipment.objects.filter(is_available_for_rent=True, status=EquipmentStatus.AVAILABLE).exists()
 
 
 def partner_counts(request):

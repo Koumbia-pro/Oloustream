@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% load humanize assets %}
+
+{% block title %}Tarifs {{ p.CATALOGUE_YEAR }} du studio — Oloustream, Ouagadougou{% endblock %}
+{% block meta_description %}Tarifs {{ p.CATALOGUE_YEAR }} du studio Oloustream à Ouaga 2000 : formules Espace, Tournage et All in One, packs podcast et vidéo, options. Calculez votre prix en trois questions.{% endblock %}
+{% block og_title %}Studio Oloustream : catalogue et tarifs {{ p.CATALOGUE_YEAR }}{% endblock %}
+{% block og_description %}Votre message. Notre décor. Le budget qui vous convient. Trouvez votre prix en trois questions.{% endblock %}
+{% block body_class %}pricing-page{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li><li class="breadcrumb-item"><a href="{% url 'studio:user_studio_list' %}">Studios</a></li><li class="breadcrumb-item active" aria-current="page">Tarifs {{ p.CATALOGUE_YEAR }}</li></ol></nav>
+        <h1>Votre message. Notre décor. Le budget qui vous convient.</h1>
+        <p>Un créateur qui tourne seul, une commerçante qui présente sa collection, une ONG qui rend compte de son action ou une direction qui parle à ses équipes n'ont pas les mêmes besoins. Ils ne paient donc pas le même prix. Trouvez le vôtre en trois questions.</p>
+        <p class="small mb-0"><i class="fa-regular fa-clock" aria-hidden="true"></i> Ouvert {{ p.OPENING }} · Secteur 15, Ouaga 2000, Ouagadougou</p>
+    </div>
+</section>
+
+<nav class="pricing-subnav" aria-label="Sections de la page">
+    <div class="container">
+        <a href="#calculateur">Calculateur</a>
+        <a href="#formule-espace">Espace</a>
+        <a href="#formule-tournage">Tournage</a>
+        <a href="#formule-all-in-one">All in One</a>
+        <a href="#packs">Packs</a>
+        <a href="#options">Options</a>
+        <a href="#exemples">Exemples</a>
+        <a href="#regles">Règles</a>
+    </div>
+</nav>
+
+{# ================= 1. TROIS QUESTIONS ================= #}
+<section class="section" id="trois-questions">
+    <div class="container">
+        <h2 class="section-title">Trouvez votre prix en trois questions</h2>
+
+        <h3 class="h5 mt-4">1. Que voulez-vous que nous fassions ?</h3>
+        <div class="table-responsive pricing-table-wrap">
+            <table class="table pricing-table">
+                <thead><tr><th scope="col">Formule</th><th scope="col">Vous</th><th scope="col">Nous</th><th scope="col">Vous repartez avec</th></tr></thead>
+                <tbody>
+                {% for f in p.FORMULAS %}
+                <tr><th scope="row"><a href="#{{ f.anchor }}">{{ f.name }}</a></th><td>{{ f.you }}</td><td>{{ f.we }}</td><td>{{ f.result }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="h5 mt-4">2. À quoi servira la vidéo ?</h3>
+        <p class="text-muted">Le tarif dépend de l'usage de la vidéo, pas de votre notoriété.</p>
+        <div class="table-responsive pricing-table-wrap">
+            <table class="table pricing-table">
+                <thead><tr><th scope="col">Tarif</th><th scope="col">Pour qui</th><th scope="col">La règle</th></tr></thead>
+                <tbody>
+                {% for t in p.TARIFFS %}
+                <tr><th scope="row">{{ t.name }}</th><td>{{ t.who }}</td><td>{{ t.rule }}{% if t.code == "partenaire" %}, voir <a href="#agences">l'espace Partenaire</a>{% endif %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="h5 mt-4">3. Quelle durée et combien de personnes ?</h3>
+        <p class="mb-0">Les prix comprennent <strong>1 à 2 personnes</strong> à l'image. De la 3<sup>e</sup> à la 5<sup>e</sup>, comptez {{ p.EXTRA_PERSON_PRICE|intcomma }} FCFA par personne et par séance, pour le micro et les réglages. Au-delà de 5 personnes : sur devis.</p>
+    </div>
+</section>
+
+{# ================= CALCULATEUR ================= #}
+<section class="section section-alt" id="calculateur">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <h2 class="section-title">Calculez votre prix</h2>
+                <p class="text-muted">Une estimation en quelques clics. Nous confirmons le prix exact sur WhatsApp.</p>
+                <form class="ol-card ol-card-body pricing-calc" id="pricing-calc" novalidate>
+                    <fieldset class="calc-group">
+                        <legend>Formule</legend>
+                        <div class="calc-options">
+                            {% for f in p.FORMULAS %}
+                            <label class="calc-option"><input type="radio" name="formula" value="{{ f.code }}"{% if forloop.first %} checked{% endif %}><span><strong>{{ f.name }}</strong><small>{{ f.result }}</small></span></label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    <fieldset class="calc-group">
+                        <legend>Usage de la vidéo</legend>
+                        <div class="calc-options">
+                            {% for t in p.TARIFFS %}
+                            <label class="calc-option"><input type="radio" name="tariff" value="{{ t.code }}"{% if forloop.first %} checked{% endif %}><span><strong>{{ t.name }}</strong><small>{{ t.who|truncatewords:4 }}</small></span></label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    <div class="row g-3">
+                        <div class="col-sm-6" data-show-for="espace tournage">
+                            <label class="form-label" for="calc-duration">Durée de la séance</label>
+                            <select class="form-select" id="calc-duration" name="duration">
+                                {% for d in p.DURATIONS %}<option value="{{ d.code }}">{{ d.label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-6" data-show-for="tournage" hidden>
+                            <label class="form-label" for="calc-cameras">Caméras</label>
+                            <select class="form-select" id="calc-cameras" name="cameras">
+                                <option value="1">1 caméra</option>
+                                <option value="2">2 caméras</option>
+                                <option value="3">3 caméras</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6" data-show-for="allinone" hidden>
+                            <label class="form-label" for="calc-video">Durée de la vidéo finie</label>
+                            <select class="form-select" id="calc-video" name="video">
+                                {% for row in p.ALL_IN_ONE %}<option value="{{ row.code }}">{{ row.label }}</option>{% endfor %}
+                                <option value="more">Plus de 55 min</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="calc-people">Personnes à l'image</label>
+                            <select class="form-select" id="calc-people" name="people">
+                                <option value="1">1 personne</option>
+                                <option value="2">2 personnes</option>
+                                <option value="3">3 personnes</option>
+                                <option value="4">4 personnes</option>
+                                <option value="5">5 personnes</option>
+                                <option value="6">Plus de 5</option>
+                            </select>
+                        </div>
+                        {% if decor_names %}
+                        <div class="col-sm-6">
+                            <label class="form-label" for="calc-decor">Décor repéré <small class="text-muted">(facultatif)</small></label>
+                            <select class="form-select" id="calc-decor" name="decor">
+                                <option value="">À choisir avec vous</option>
+                                {% for name in decor_names %}<option>{{ name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <fieldset class="calc-group mt-3 mb-0">
+                        <legend>Options</legend>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="calc-makeup" name="makeup"><label class="form-check-label" for="calc-makeup">Maquillage sur place pour chaque personne ({{ p.MAKEUP_PRICE|intcomma }} F par personne)</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="calc-surcharge" name="surcharge"><label class="form-check-label" for="calc-surcharge">Dimanche, jour férié ou après 20 h (+{{ p.SURCHARGE_PERCENT }} %, 2 heures minimum)</label></div>
+                        <div class="form-check" data-show-for="allinone" hidden><input class="form-check-input" type="checkbox" id="calc-express" name="express"><label class="form-check-label" for="calc-express">Livraison express en 24 à 48 h (+{{ p.EXPRESS_PERCENT }} %, après accord du monteur)</label></div>
+                    </fieldset>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="ol-card pricing-result side-sticky" aria-live="polite">
+                    <div class="ol-card-body">
+                        <p class="small-caps text-muted mb-1">Votre estimation</p>
+                        <p class="pricing-total" id="calc-total"><noscript>Activez JavaScript pour utiliser le calculateur, ou consultez les tableaux ci-dessous.</noscript></p>
+                        <p class="small text-muted mb-3" id="calc-summary"></p>
+                        <ul class="pricing-lines" id="calc-lines"></ul>
+                        <ul class="pricing-notes small text-muted" id="calc-notes"></ul>
+                    </div>
+                    <div class="ol-card-footer d-grid gap-2">
+                        <a href="{{ WHATSAPP_URL }}" id="calc-whatsapp" class="btn btn-primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Réserver avec cette estimation</a>
+                        <small class="text-muted text-center">Estimation indicative, en FCFA hors taxes. Le devis signé fait foi.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= LE STUDIO ================= #}
+<section class="section" id="le-studio">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <h2 class="section-title">Le studio et ses décors</h2>
+                <p class="text-muted">Un plateau climatisé à Ouaga 2000, plusieurs décors prêts à tourner et la lumière déjà en place.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'studio:user_studio_list' %}" class="btn btn-light">Voir les décors</a>
+                    <a href="{% url 'studio:album' %}" class="btn btn-outline-light">Album photo</a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <dl class="pricing-facts">
+                    {% for label, value in p.STUDIO_FACTS %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= ESPACE ================= #}
+<section class="section section-alt" id="formule-espace">
+    <div class="container">
+        <h2 class="section-title">Formule Espace</h2>
+        <p class="section-lead">{{ p.FORMULAS.0.lead }}</p>
+        <div class="table-responsive pricing-table-wrap">
+            <table class="table pricing-table is-prices">
+                <caption>Prix en FCFA, hors taxes.</caption>
+                <thead><tr><th scope="col">Durée</th>{% for name in price_columns %}<th scope="col">Tarif {{ name }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for row in espace_rows %}<tr><th scope="row">{{ row.label }}</th>{% for price in row.prices %}<td>{{ price|intcomma }}</td>{% endfor %}</tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-md-6">
+                <h3 class="h6">Compris</h3>
+                <ul class="ol-icon-list small">{% for item in p.ESPACE_INCLUDED %}<li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">Non compris</h3>
+                <ul class="ol-icon-list small is-muted">{% for item in p.ESPACE_NOT_INCLUDED %}<li><i class="fa-solid fa-minus" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}</ul>
+                <h3 class="h6 mt-3">À savoir</h3>
+                <p class="small text-muted mb-0">{{ p.ESPACE_NOTE }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= TOURNAGE ================= #}
+<section class="section" id="formule-tournage">
+    <div class="container">
+        <h2 class="section-title">Formule Tournage</h2>
+        <p class="section-lead">{{ p.FORMULAS.1.lead }}</p>
+        <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Nombre de caméras" data-camera-switch hidden>
+            {% for table in tournage_tables %}<button type="button" class="ol-chip{% if forloop.first %} active{% endif %}" data-cameras="{{ table.cameras }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ table.cameras }} caméra{{ table.cameras|pluralize }}</button>{% endfor %}
+        </div>
+        {% for table in tournage_tables %}
+        <div class="tournage-table" data-cameras-table="{{ table.cameras }}">
+            <h3 class="h6" data-camera-title>{{ table.cameras }} caméra{{ table.cameras|pluralize }}</h3>
+            <div class="table-responsive pricing-table-wrap mb-3">
+                <table class="table pricing-table is-prices">
+                    <caption>Prix en FCFA, hors taxes, avec {{ table.cameras }} caméra{{ table.cameras|pluralize }}.</caption>
+                    <thead><tr><th scope="col">Durée</th>{% for name in price_columns %}<th scope="col">Tarif {{ name }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in table.rows %}<tr><th scope="row">{{ row.label }}</th>{% for price in row.prices %}<td>{{ price|intcomma }}</td>{% endfor %}</tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+        <p class="small mb-0">{{ p.TOURNAGE_NOTE }}</p>
+    </div>
+</section>
+
+{# ================= ALL IN ONE ================= #}
+<section class="section section-alt" id="formule-all-in-one">
+    <div class="container">
+        <h2 class="section-title">Formule All in One</h2>
+        <p class="section-lead">{{ p.FORMULAS.2.lead }}</p>
+        <div class="table-responsive pricing-table-wrap">
+            <table class="table pricing-table is-prices">
+                <caption>Prix en FCFA, hors taxes. {{ p.ALL_IN_ONE_EXTRACT }}</caption>
+                <thead><tr><th scope="col">Durée de la vidéo</th><th scope="col" class="text-start">Compris</th>{% for name in price_columns %}<th scope="col">Tarif {{ name }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for row in p.ALL_IN_ONE %}<tr><th scope="row">{{ row.label }}</th><td class="text-start">{{ row.included }}</td>{% for price in row.prices %}<td>{{ price|intcomma }}</td>{% endfor %}</tr>{% endfor %}
+                <tr><th scope="row">Plus de 55 min</th><td class="text-start">Selon le projet</td><td>Sur devis</td><td>Sur devis</td><td>Sur devis</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-7">
+                <h3 class="h6">Comment ça se passe</h3>
+                <ol class="pricing-steps">
+                    {% for title, text in p.ALL_IN_ONE_STEPS %}<li><strong>{{ title }}</strong> {{ text }}</li>{% endfor %}
+                </ol>
+            </div>
+            <div class="col-lg-5">
+                <h3 class="h6">Délais de livraison</h3>
+                <table class="table pricing-table is-compact">
+                    <thead><tr><th scope="col">Durée de la vidéo</th><th scope="col">Livraison après le tournage</th></tr></thead>
+                    <tbody>{% for length, delay in p.DELIVERY_TIMES %}<tr><td>{{ length }}</td><td>{{ delay }}</td></tr>{% endfor %}</tbody>
+                </table>
+                <p class="small text-muted mb-0">Besoin plus tôt ? Livraison express en 24 à 48 heures : {{ p.EXPRESS_PERCENT }} % du prix de la vidéo en supplément, après accord du monteur.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= PACKS ================= #}
+<section class="section" id="packs">
+    <div class="container">
+        <h2 class="section-title">Les packs</h2>
+        <p class="section-lead">Pour ceux qui savent déjà qu'une seule vidéo ne suffira pas.</p>
+        <div class="row g-4">
+            {% for pack in p.PACKS %}
+            <div class="col-md-6 col-xl-4">
+                <article class="ol-card ol-card-body h-100 pack-card">
+                    <p class="small-caps text-muted mb-1">{{ pack.for }}</p>
+                    <h3 class="h5 mb-2">{{ pack.name }}</h3>
+                    <p class="ol-card-text flex-grow-1">{{ pack.content }}</p>
+                    <p class="pack-price mb-0"><span class="ol-price">{{ pack.price|intcomma }} F <small>HT</small></span> <del class="text-muted small">au lieu de {{ pack.instead|intcomma }} F</del></p>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="small text-muted mt-3">{{ p.PACKS_NOTE }}</p>
+
+        <div class="ol-card ol-card-body mt-4" id="agences">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-7">
+                    <h3 class="h5">Agences : l'espace Partenaire</h3>
+                    <p class="text-muted">Vous vendez la prestation, nous restons discrets. Votre client voit votre équipe, pas notre logo.</p>
+                    <ul class="ol-icon-list small mb-0">{% for perk in p.PARTNER_PERKS %}<li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ perk }}</span></li>{% endfor %}</ul>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <a href="{{ WHATSAPP_URL }}" class="btn btn-light" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Ouvrir un compte agence</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= OPTIONS ================= #}
+<section class="section section-alt" id="options">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h2 class="section-title">Options</h2>
+                <div class="table-responsive pricing-table-wrap">
+                    <table class="table pricing-table is-prices is-compact">
+                        <thead><tr><th scope="col">Option</th><th scope="col" class="text-start">Détail</th><th scope="col">FCFA HT</th></tr></thead>
+                        <tbody>{% for name, detail, price in p.OPTIONS %}<tr><th scope="row">{{ name }}</th><td class="text-start">{{ detail }}</td><td>{{ price }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <h2 class="section-title">Le coin boissons</h2>
+                <p class="small text-muted">Une boisson au choix par participant est comprise dans les formules Tournage et All in One. Avec la formule Espace, ou pour se resservir :</p>
+                <table class="table pricing-table is-prices is-compact">
+                    <thead><tr><th scope="col">Boisson</th><th scope="col">FCFA</th></tr></thead>
+                    <tbody>{% for name, price in p.DRINKS %}<tr><th scope="row">{{ name }}</th><td>{{ price }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= EXEMPLES ================= #}
+<section class="section" id="exemples">
+    <div class="container">
+        <h2 class="section-title">Cinq projets, cinq budgets</h2>
+        <p class="section-lead">Des exemples pour vous situer. Le vôtre se calcule en quelques minutes sur WhatsApp.</p>
+        <div class="table-responsive pricing-table-wrap">
+            <table class="table pricing-table is-prices">
+                <thead><tr><th scope="col">Le projet</th><th scope="col" class="text-start">Le choix</th><th scope="col">FCFA HT</th></tr></thead>
+                <tbody>{% for project, choice, total in p.EXAMPLES %}<tr><th scope="row">{{ project }}</th><td class="text-start">{{ choice }}</td><td>{{ total|intcomma }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+{# ================= RÉSERVER ================= #}
+<section class="section section-alt" id="reserver">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <h2 class="section-title">Réserver</h2>
+                <p>Envoyez ces cinq informations sur WhatsApp au {{ p.WHATSAPP_DISPLAY }} :</p>
+                <ol class="pricing-steps">{% for info in p.BOOKING_INFOS %}<li>{{ info }}</li>{% endfor %}</ol>
+                <p class="mb-0">Nous confirmons le créneau et le prix. Votre réservation est ferme dès réception de l'acompte.</p>
+            </div>
+            <div class="col-lg-5 text-lg-end d-grid gap-2 d-lg-block">
+                <a href="{{ WHATSAPP_URL }}" class="btn btn-primary btn-lg" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Écrire sur WhatsApp</a>
+                <p class="small text-muted mt-2 mb-0">Vous préférez un formulaire ? <a href="{% url 'studio:user_project_reservation_create' %}">Réservez depuis votre espace client</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ================= RÈGLES ================= #}
+<section class="section" id="regles">
+    <div class="container">
+        <h2 class="section-title">Les règles du jeu</h2>
+        <dl class="pricing-rules">
+            {% for label, text in p.RULES %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}
+        </dl>
+        <p class="small text-muted mt-3 mb-0">Tarifs proposés en {{ p.PRICES_DATE }}. Le devis signé fait foi. OLOUSTREAM S.A.S., {{ SITE.address_lines|join:", " }}.</p>
+    </div>
+</section>
+{{ calculator|json_script:"pricing-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% asset 'js/tarifs.js' %}" defer></script>
+{% endblock %}

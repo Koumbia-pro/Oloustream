@@ -8,7 +8,8 @@ from django.utils import timezone
 from apps.core.forms import BootstrapFormMixin
 from apps.core.validators import UploadValidationMixin, validate_image, validate_pdf
 
-from .models import Equipment, Reservation, Studio
+from .choices import StudioUsageChoices
+from .models import Equipment, Reservation, Studio, StudioPhoto
 from .services import overlapping_reservations
 
 
@@ -101,7 +102,7 @@ class ReservationCreateForm(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["studio"].queryset = Studio.objects.filter(is_active=True)
+        self.fields["studio"].queryset = Studio.objects.public()
         self.fields["equipments"].queryset = Equipment.objects.filter(is_available_for_rent=True)
         self.fields["service"].queryset = self.fields["service"].queryset.filter(is_active=True)
 
@@ -139,17 +140,34 @@ class EquipmentReservationForm(BootstrapFormMixin, forms.ModelForm):
 class StudioForm(BootstrapFormMixin, UploadValidationMixin, forms.ModelForm):
     upload_rules = {'image': validate_image}
 
+    usage_tags = forms.MultipleChoiceField(
+        label="Filtres de la page Studios",
+        choices=StudioUsageChoices.choices,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Le décor apparaît dans chaque filtre coché.",
+    )
+
     class Meta:
         model = Studio
         fields = (
             "name",
             "code",
             "studio_type",
+            "catalogue_block",
+            "position",
+            "tagline",
             "description",
+            "ideal_for",
+            "seating",
+            "visible_items",
+            "usage_tags",
             "address",
             "city",
             "country",
             "image",
+            "image_alt",
+            "meta_description",
             "length_m",
             "width_m",
             "height_m",
@@ -174,9 +192,13 @@ class StudioForm(BootstrapFormMixin, UploadValidationMixin, forms.ModelForm):
             "technicians_required",
             "status",
             "is_active",
+            "merged_into",
         )
         widgets = {
-            "description": forms.Textarea(attrs={"rows": 3}),
+            "tagline": forms.Textarea(attrs={"rows": 2, "maxlength": 160}),
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "visible_items": forms.Textarea(attrs={"rows": 2}),
+            "meta_description": forms.Textarea(attrs={"rows": 2, "maxlength": 170}),
             "lighting_type": forms.Textarea(attrs={"rows": 2}),
             "equip_cameras": forms.Textarea(attrs={"rows": 2}),
             "equip_microphones": forms.Textarea(attrs={"rows": 2}),
@@ -187,6 +209,38 @@ class StudioForm(BootstrapFormMixin, UploadValidationMixin, forms.ModelForm):
             "extra_options": forms.Textarea(attrs={"rows": 2}),
             "unavailable_dates": forms.Textarea(attrs={"rows": 2}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["usage_tags"] = self.instance.usage_tag_list
+        # Une fiche ne peut être fusionnée que dans une fiche qui n'est pas elle-même fusionnée.
+        targets = Studio.objects.filter(merged_into__isnull=True).order_by("name")
+        if self.instance.pk:
+            targets = targets.exclude(pk=self.instance.pk)
+        self.fields["merged_into"].queryset = targets
+        self.fields["merged_into"].empty_label = "Non, fiche indépendante"
+
+    def clean_usage_tags(self):
+        return " ".join(self.cleaned_data.get("usage_tags") or [])
+
+
+class StudioPhotoForm(BootstrapFormMixin, UploadValidationMixin, forms.ModelForm):
+    upload_rules = {"image": validate_image}
+
+    class Meta:
+        model = StudioPhoto
+        fields = ("image", "caption", "alt_text", "position", "in_album")
+        widgets = {"image": forms.ClearableFileInput(attrs={"accept": "image/*"})}
+
+
+StudioPhotoFormSet = forms.inlineformset_factory(
+    Studio,
+    StudioPhoto,
+    form=StudioPhotoForm,
+    extra=3,
+    can_delete=True,
+)
 
 
 # ==============================
@@ -278,7 +332,7 @@ class ProjectReservationForm(BootstrapFormMixin, forms.ModelForm):
         self.locked_studio = studio
         super().__init__(*args, **kwargs)
 
-        self.fields["studio"].queryset = Studio.objects.filter(is_active=True)
+        self.fields["studio"].queryset = Studio.objects.public()
         self.fields["studio"].required = True
 
         # Si on vient d'un studio précis : on cache le champ studio, mais il sera envoyé

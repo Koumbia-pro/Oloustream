@@ -1,66 +1,20 @@
 {% extends "base.html" %}
 {% load humanize %}
 
-{% block title %}{{ studio.name }} — Studios Oloustream{% endblock %}
-{% block meta_description %}{{ studio.get_studio_type_display }}{% if studio.city %} à {{ studio.city }}{% endif %} : {{ studio.description|default:"studio professionnel équipé, réservable avec accompagnement technique."|truncatechars:140 }}{% endblock %}
+{% block title %}{{ studio.name }} — Décor du studio Oloustream, Ouagadougou{% endblock %}
+{% block meta_description %}{% if studio.meta_description %}{{ studio.meta_description }}{% else %}{{ studio.name }}, décor du studio Oloustream à Ouaga 2000 : {{ studio.summary|default:"plateau équipé pour podcasts, interviews et vidéos."|truncatechars:120 }}{% endif %}{% endblock %}
+{% block og_title %}{{ studio.name }} — Studio Oloustream{% endblock %}
+{% block og_description %}{{ studio.summary|default:"Décor du studio Oloustream à Ouagadougou."|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% if studio.image %}{{ SITE_URL }}{{ studio.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block body_class %}studio-detail-page{% endblock %}
-
-{% block extra_css %}
-<style>
-    .studio-cover { aspect-ratio: 16 / 9; background: var(--ol-surface-2); overflow: hidden; border-radius: var(--ol-radius); }
-    .studio-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .studio-cover .ol-media-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--ol-subtle); font-size: 3rem; }
-    .price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .625rem 0; border-bottom: 1px solid var(--ol-border); }
-    .price-row:last-child { border-bottom: 0; }
-    .studio-detail-page .section,
-    .studio-detail-page .section-alt { color: #fff; }
-    body.site.studio-detail-page .page-hero p,
-    body.site.studio-detail-page .page-hero .breadcrumb,
-    body.site.studio-detail-page .page-hero .breadcrumb a,
-    body.site.studio-detail-page .ol-card .text-muted,
-    body.site.studio-detail-page .ol-card small.text-muted { color: #fff !important; }
-    body.site.studio-detail-page .ol-stat-value,
-    body.site.studio-detail-page .ol-stat-label { color: #fff !important; }
-    body.site.studio-detail-page .ol-stat-icon,
-    body.site.studio-detail-page .ol-stat-icon i { color: #0f172a !important; }
-    body.site.studio-detail-page .ol-badge.status-AVAILABLE,
-    body.site.studio-detail-page .ol-badge.status-available,
-    body.site.studio-detail-page .ol-badge.ol-badge-gold { color: #0f172a !important; }
-    .studio-detail-page .ol-card,
-    .studio-detail-page .ol-card p,
-    .studio-detail-page .ol-card small,
-    .studio-detail-page .ol-card span,
-    .studio-detail-page .ol-card li,
-    .studio-detail-page .ol-card dt,
-    .studio-detail-page .ol-card dd,
-    .studio-detail-page .ol-card .text-muted,
-    .studio-detail-page .ol-card .small-caps { color: #fff !important; }
-    .studio-detail-page .ol-card-header h2,
-    .studio-detail-page .ol-card-header h3,
-    .studio-detail-page .ol-card h3,
-    .studio-detail-page .ol-card a:not(.btn) { color: #fff !important; }
-    .studio-detail-page .ol-card .text-gold { color: #ffd166 !important; }
-    .studio-detail-page .ol-card .ol-price { color: #ff7065 !important; }
-    .studio-detail-page .ol-card .ol-icon-list i,
-    .studio-detail-page .ol-card .text-red { color: #ff7065 !important; }
-    .studio-detail-page .ol-card .btn-light { color: #080607 !important; }
-    .studio-detail-page .ol-card .btn-primary { color: #fff !important; }
-    .studio-detail-page .bg-white,
-    .studio-detail-page .badge-float.bg-white { color: #080607 !important; }
-    .studio-detail-page .btn-light,
-    .studio-detail-page .panel { color: #0f172a !important; }
-</style>
-{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
         <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li><li class="breadcrumb-item"><a href="{% url 'studio:user_studio_list' %}">Studios</a></li><li class="breadcrumb-item active" aria-current="page">{{ studio.name }}</li></ol></nav>
+        <p class="mb-2">{% if studio.is_on_site %}<span class="decor-flag is-ready is-inline">Sur place, prêt à tourner</span>{% else %}<span class="decor-flag is-custom is-inline">Décor sur mesure, sur devis</span>{% endif %}</p>
         <h1>{{ studio.name }}</h1>
-        <p>
-            {{ studio.get_studio_type_display }}
-            {% if studio.city or studio.country %} · {{ studio.city }}{% if studio.city and studio.country %}, {% endif %}{{ studio.country }}{% endif %}
-        </p>
+        <p>{{ studio.tagline|default:studio.get_studio_type_display }}</p>
     </div>
 </section>
 
@@ -68,141 +22,104 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="studio-cover mb-4">
-                    {% if studio.image %}
-                    <img src="{{ studio.image.url }}" alt="{{ studio.name }}">
-                    {% else %}
-                    <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
+                <figure class="decor-gallery mb-4">
+                    <div class="decor-gallery-main">
+                        {% if gallery %}
+                        <img src="{{ gallery.0.url }}" alt="{{ gallery.0.alt }}" id="decor-main-photo" width="1280" height="800">
+                        {% else %}
+                        <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
+                        {% endif %}
+                    </div>
+                    {% if gallery|length > 1 %}
+                    <div class="decor-thumbs" role="group" aria-label="Photos du décor">
+                        {% for photo in gallery %}
+                        <button type="button" class="decor-thumb{% if forloop.first %} is-active{% endif %}" data-photo="{{ photo.url }}" data-alt="{{ photo.alt }}" data-caption="{{ photo.caption }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Photo {{ forloop.counter }}{% if photo.caption %} : {{ photo.caption }}{% endif %}">
+                            <img src="{{ photo.url }}" alt="" loading="lazy">
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <figcaption class="small text-muted mt-2">
+                        <span id="decor-photo-caption" class="d-block fw-semibold">{{ gallery.0.caption }}</span>
+                        {% if studio.is_on_site %}Visuels retouchés. Le mobilier et la lumière s'ajustent à votre projet.{% else %}Visuel d'inspiration : ce décor s'installe sur devis, nous étudions le délai et le budget avec vous.{% endif %}
+                    </figcaption>
+                </figure>
+
+                {% if studio.seating or studio.capacity or studio.area_m2 or studio.lighting_included or studio.technicians_required %}
+                <div class="decor-facts mb-4">
+                    {% if studio.seating %}
+                    <div><i class="fa-solid fa-couch" aria-hidden="true"></i><strong>{{ studio.seating }}</strong><span>Assises</span></div>
+                    {% endif %}
+                    {% if studio.capacity %}
+                    <div><i class="fa-solid fa-users" aria-hidden="true"></i><strong>{{ studio.capacity }} pers.</strong><span>À l'image, au maximum</span></div>
+                    {% endif %}
+                    {% if studio.area_m2 %}
+                    <div><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><strong>{{ studio.area_m2|floatformat:0 }} m²</strong><span>Superficie</span></div>
+                    {% endif %}
+                    {% if studio.lighting_included %}
+                    <div><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><strong>Lumière en place</strong><span>Éclairage compris</span></div>
+                    {% endif %}
+                    {% if studio.technicians_required %}
+                    <div><i class="fa-solid fa-user-gear" aria-hidden="true"></i><strong>{{ studio.technicians_required }} technicien{{ studio.technicians_required|pluralize }}</strong><span>Avec la formule Tournage</span></div>
                     {% endif %}
                 </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-6 col-md-3">
-                        <div class="ol-card ol-stat h-100">
-                            <span class="ol-stat-icon"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i></span>
-                            <div><div class="ol-stat-value">{% if studio.area_m2 %}{{ studio.area_m2|floatformat:0 }} m²{% else %}—{% endif %}</div><div class="ol-stat-label">Superficie</div></div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="ol-card ol-stat h-100">
-                            <span class="ol-stat-icon is-gold"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-                            <div><div class="ol-stat-value">{{ studio.capacity|default:"—" }}</div><div class="ol-stat-label">Personnes max.</div></div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="ol-card ol-stat h-100">
-                            <span class="ol-stat-icon is-blue"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
-                            <div><div class="ol-stat-value">{{ studio.lighting_included|yesno:"Oui,Non" }}</div><div class="ol-stat-label">Éclairage intégré</div></div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3">
-                        <div class="ol-card ol-stat h-100">
-                            <span class="ol-stat-icon is-green"><i class="fa-solid fa-user-gear" aria-hidden="true"></i></span>
-                            <div><div class="ol-stat-value">{{ studio.technicians_required|default:"—" }}</div><div class="ol-stat-label">Technicien(s)</div></div>
-                        </div>
-                    </div>
-                </div>
+                {% endif %}
 
                 <div class="ol-card mb-4">
-                    <div class="ol-card-header"><h2>À propos de ce studio</h2><span class="ol-badge status-{{ studio.status }}">{{ studio.get_status_display }}</span></div>
+                    <div class="ol-card-header"><h2>À propos de ce décor</h2></div>
                     <div class="ol-card-body">
                         {% if studio.description %}
                         <p class="mb-0">{{ studio.description|linebreaksbr }}</p>
                         {% else %}
-                        <p class="text-muted mb-0">La description détaillée de ce studio sera bientôt disponible. N'hésitez pas à nous poser vos questions.</p>
+                        <p class="mb-0">Un plateau du studio Oloustream, lumière en place, pour vos podcasts, interviews et vidéos. Posez-nous vos questions sur WhatsApp.</p>
+                        {% endif %}
+                        {% if studio.ideal_for_list %}
+                        <h3 class="h6 mt-4 mb-2">Idéal pour</h3>
+                        <ul class="decor-uses">
+                            {% for use in studio.ideal_for_list %}<li>{{ use|capfirst }}</li>{% endfor %}
+                        </ul>
                         {% endif %}
                     </div>
                 </div>
 
+                {% if studio.visible_item_list %}
                 <div class="ol-card mb-4">
-                    <div class="ol-card-header"><h2>Équipements inclus</h2></div>
+                    <div class="ol-card-header"><h2>Sur le plateau</h2></div>
                     <div class="ol-card-body">
-                        {% if studio.equip_cameras or studio.equip_microphones or studio.equip_lights or studio.equip_screens or studio.equip_control_room or studio.equip_accessories %}
-                        <div class="row g-4">
-                            {% if studio.equip_cameras %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-video text-red me-2" aria-hidden="true"></i>Caméras</h3>
-                                <p class="small mb-0">{{ studio.equip_cameras|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                            {% if studio.equip_microphones %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-microphone text-red me-2" aria-hidden="true"></i>Microphones</h3>
-                                <p class="small mb-0">{{ studio.equip_microphones|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                            {% if studio.equip_lights %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-lightbulb text-red me-2" aria-hidden="true"></i>Lumières</h3>
-                                <p class="small mb-0">{{ studio.equip_lights|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                            {% if studio.equip_screens %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-display text-red me-2" aria-hidden="true"></i>Écrans</h3>
-                                <p class="small mb-0">{{ studio.equip_screens|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                            {% if studio.equip_control_room %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-sliders text-red me-2" aria-hidden="true"></i>Régie</h3>
-                                <p class="small mb-0">{{ studio.equip_control_room|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                            {% if studio.equip_accessories %}
-                            <div class="col-md-6">
-                                <h3 class="h6 mb-2"><i class="fa-solid fa-toolbox text-red me-2" aria-hidden="true"></i>Accessoires</h3>
-                                <p class="small mb-0">{{ studio.equip_accessories|linebreaksbr }}</p>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% else %}
-                        <p class="text-muted mb-0">La liste détaillée des équipements vous sera communiquée sur demande.</p>
-                        {% endif %}
+                        <ul class="ol-icon-list decor-items">
+                            {% for item in studio.visible_item_list %}<li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ item }}</span></li>{% endfor %}
+                        </ul>
                     </div>
                 </div>
+                {% endif %}
 
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <div class="ol-card h-100">
-                            <div class="ol-card-header"><h2>Éclairage</h2></div>
-                            <div class="ol-card-body">
-                                <p class="mb-2">
-                                    {% if studio.lighting_included %}
-                                    <span class="ol-badge status-available">Éclairage intégré</span>
-                                    {% else %}
-                                    <span class="ol-badge">Éclairage non intégré</span>
-                                    {% endif %}
-                                </p>
-                                {% if studio.lighting_type %}<p class="small mb-0">{{ studio.lighting_type|linebreaksbr }}</p>{% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="ol-card h-100">
-                            <div class="ol-card-header"><h2>Dimensions</h2></div>
-                            <div class="ol-card-body">
-                                <dl class="ol-meta">
-                                    <dt>Longueur</dt><dd>{% if studio.length_m %}{{ studio.length_m|floatformat:"-2" }} m{% else %}—{% endif %}</dd>
-                                    <dt>Largeur</dt><dd>{% if studio.width_m %}{{ studio.width_m|floatformat:"-2" }} m{% else %}—{% endif %}</dd>
-                                    <dt>Hauteur</dt><dd>{% if studio.height_m %}{{ studio.height_m|floatformat:"-2" }} m{% else %}—{% endif %}</dd>
-                                    <dt>Superficie</dt><dd>{% if studio.area_m2 %}{{ studio.area_m2|floatformat:"-2" }} m²{% else %}—{% endif %}</dd>
-                                </dl>
-                            </div>
+                {% if studio.equip_cameras or studio.equip_microphones or studio.equip_lights or studio.equip_screens or studio.equip_control_room or studio.equip_accessories or studio.lighting_type %}
+                <div class="ol-card mb-4">
+                    <div class="ol-card-header"><h2>Équipements</h2></div>
+                    <div class="ol-card-body">
+                        <div class="row g-4">
+                            {% if studio.equip_cameras %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-video text-red me-2" aria-hidden="true"></i>Caméras</h3><p class="small mb-0">{{ studio.equip_cameras|linebreaksbr }}</p></div>{% endif %}
+                            {% if studio.equip_microphones %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-microphone text-red me-2" aria-hidden="true"></i>Microphones</h3><p class="small mb-0">{{ studio.equip_microphones|linebreaksbr }}</p></div>{% endif %}
+                            {% if studio.equip_lights or studio.lighting_type %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-lightbulb text-red me-2" aria-hidden="true"></i>Lumières</h3><p class="small mb-0">{{ studio.equip_lights|default:studio.lighting_type|linebreaksbr }}</p></div>{% endif %}
+                            {% if studio.equip_screens %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-display text-red me-2" aria-hidden="true"></i>Écrans</h3><p class="small mb-0">{{ studio.equip_screens|linebreaksbr }}</p></div>{% endif %}
+                            {% if studio.equip_control_room %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-sliders text-red me-2" aria-hidden="true"></i>Régie</h3><p class="small mb-0">{{ studio.equip_control_room|linebreaksbr }}</p></div>{% endif %}
+                            {% if studio.equip_accessories %}<div class="col-md-6"><h3 class="h6 mb-2"><i class="fa-solid fa-toolbox text-red me-2" aria-hidden="true"></i>Accessoires</h3><p class="small mb-0">{{ studio.equip_accessories|linebreaksbr }}</p></div>{% endif %}
                         </div>
                     </div>
                 </div>
+                {% endif %}
 
                 <div class="ol-card">
-                    <div class="ol-card-header"><h2>Disponibilités & accès</h2></div>
+                    <div class="ol-card-header"><h2>Accès et horaires</h2></div>
                     <div class="ol-card-body">
-                        <dl class="ol-meta">
-                            <dt>Jours d'ouverture</dt><dd>{{ studio.opening_days|default:"Sur demande" }}</dd>
-                            <dt>Horaires</dt><dd>{{ studio.opening_hours|default:"Sur demande" }}</dd>
-                            {% if studio.unavailable_dates %}<dt>Dates indisponibles</dt><dd>{{ studio.unavailable_dates|linebreaksbr }}</dd>{% endif %}
-                            <dt>Capacité</dt><dd>{% if studio.capacity %}{{ studio.capacity }} personne{{ studio.capacity|pluralize }}{% else %}—{% endif %}</dd>
-                            <dt>Adresse</dt><dd>{% if studio.address or studio.city or studio.country %}{{ studio.address }}{% if studio.address and studio.city %}, {% endif %}{{ studio.city }}{% if studio.country %}{% if studio.address or studio.city %}, {% endif %}{{ studio.country }}{% endif %}{% else %}Communiquée lors de la confirmation{% endif %}</dd>
-                        </dl>
+                        <ul class="decor-access">
+                            <li><i class="fa-regular fa-clock" aria-hidden="true"></i><span><strong>Horaires</strong>{% if studio.opening_days or studio.opening_hours %}{{ studio.opening_days }}{% if studio.opening_days and studio.opening_hours %}, {% endif %}{{ studio.opening_hours }}{% else %}Ouvert {{ opening }}{% endif %}</span></li>
+                            <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><strong>Adresse</strong>{% if studio.address or studio.city %}{{ studio.address }}{% if studio.address and studio.city %}, {% endif %}{{ studio.city }}{% else %}{{ SITE.address_lines|join:", " }}{% endif %}</span></li>
+                            {% if studio.length_m or studio.width_m or studio.height_m %}
+                            <li><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><span><strong>Dimensions</strong>{% if studio.length_m %}{{ studio.length_m|floatformat:"-2" }} m de long{% endif %}{% if studio.width_m %}{% if studio.length_m %}, {% endif %}{{ studio.width_m|floatformat:"-2" }} m de large{% endif %}{% if studio.height_m %}{% if studio.length_m or studio.width_m %}, {% endif %}{{ studio.height_m|floatformat:"-2" }} m sous plafond{% endif %}</span></li>
+                            {% endif %}
+                            {% if studio.unavailable_dates %}<li><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i><span><strong>Fermetures</strong>{{ studio.unavailable_dates|linebreaksbr }}</span></li>{% endif %}
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -210,43 +127,31 @@
             <div class="col-lg-4">
                 <div class="side-sticky d-grid gap-4">
                     <div class="ol-card">
-                        <div class="ol-card-header">
-                            <h2>Tarifs</h2>
-                            {% if studio.discount_percent %}<span class="ol-badge ol-badge-gold no-dot">-{{ studio.discount_percent }} %</span>{% endif %}
-                        </div>
+                        <div class="ol-card-header"><h2>Tarifs</h2></div>
                         <div class="ol-card-body">
-                            {% if studio.price_per_hour or studio.price_half_day or studio.price_day %}
-                            {% if studio.price_per_hour %}<div class="price-row"><span class="text-muted">Heure</span><span class="ol-price">{{ studio.price_per_hour|floatformat:0|intcomma }} <small>FCFA</small></span></div>{% endif %}
-                            {% if studio.price_half_day %}<div class="price-row"><span class="text-muted">Demi-journée</span><span class="ol-price">{{ studio.price_half_day|floatformat:0|intcomma }} <small>FCFA</small></span></div>{% endif %}
-                            {% if studio.price_day %}<div class="price-row"><span class="text-muted">Journée</span><span class="ol-price">{{ studio.price_day|floatformat:0|intcomma }} <small>FCFA</small></span></div>{% endif %}
-                            {% if studio.discount_percent %}<p class="small text-gold fw-semibold mt-2 mb-0"><i class="fa-solid fa-tag me-1" aria-hidden="true"></i>Promotion en cours : {{ studio.discount_percent }} % de réduction.</p>{% endif %}
+                            {% if studio.is_on_site %}
+                            <div class="price-row"><span>Espace<small>Votre équipe, notre décor</small></span><span class="ol-price">dès {{ starting_prices.espace|intcomma }} <small>F / h</small></span></div>
+                            <div class="price-row"><span>Tournage<small>Nous filmons, vous montez</small></span><span class="ol-price">dès {{ starting_prices.tournage|intcomma }} <small>F / h</small></span></div>
+                            <div class="price-row"><span>All in One<small>Vidéo finie et extraits</small></span><span class="ol-price">dès {{ starting_prices.allinone|intcomma }} <small>F</small></span></div>
+                            <p class="small text-muted mt-3 mb-2">Prix HT, tarif Créateur. Le prix dépend de la formule et de l'usage de la vidéo, pas du décor.</p>
+                            <a href="{% url 'studio:pricing' %}#calculateur" class="link-arrow small">Calculer mon prix <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             {% else %}
-                            <p class="mb-0"><span class="ol-price">Sur devis</span><br><small class="text-muted">Le tarif dépend de la durée et des options choisies.</small></p>
-                            {% endif %}
-                            {% if studio.extra_options %}
-                            <div class="ol-divider my-3"></div>
-                            <h3 class="small-caps text-muted mb-2">Options disponibles</h3>
-                            <p class="small mb-0">{{ studio.extra_options|linebreaksbr }}</p>
+                            <p class="mb-0"><span class="ol-price">Sur devis</span><br><small class="text-muted">Installation, délai et budget étudiés avec vous. Le tournage suit ensuite les <a href="{% url 'studio:pricing' %}">tarifs du catalogue</a>.</small></p>
                             {% endif %}
                         </div>
                         <div class="ol-card-footer d-grid gap-2">
-                            <a href="{% url 'studio:user_studio_project_reservation' studio.pk %}" class="btn btn-primary"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Réserver ce studio</a>
-                            <a href="{% url 'core:contact' %}?sujet=studio" class="btn btn-light"><i class="fa-regular fa-comment" aria-hidden="true"></i> Poser une question</a>
-                            {% if not user.is_authenticated %}
-                            <small class="text-muted text-center">Pas encore de compte ? <a href="{% url 'accounts:register' %}">Inscrivez-vous</a> pour suivre vos réservations.</small>
-                            {% else %}
-                            <small class="text-muted text-center">Suivez vos demandes dans <a href="{% url 'studio:user_reservations_list' %}">Mes réservations</a>.</small>
-                            {% endif %}
+                            <a href="{{ studio.whatsapp_url }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> {% if studio.is_on_site %}Réserver ce décor sur WhatsApp{% else %}Demander un devis sur WhatsApp{% endif %}</a>
+                            <a href="{% url 'studio:user_studio_project_reservation' studio.pk %}" class="btn btn-light"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Réserver depuis mon espace client</a>
+                            <small class="text-muted text-center">{% if user.is_authenticated %}Suivez vos demandes dans <a href="{% url 'studio:user_reservations_list' %}">Mes réservations</a>.{% else %}L'espace client demande un compte. WhatsApp, non.{% endif %}</small>
                         </div>
                     </div>
 
                     <div class="ol-card ol-card-body">
-                        <h2 class="h6 mb-3">Comment ça se passe ?</h2>
+                        <h2 class="h6 mb-3">Pour réserver, envoyez-nous</h2>
                         <ul class="ol-icon-list small">
-                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Vous décrivez votre projet et le créneau souhaité.</span></li>
-                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Notre équipe valide la disponibilité et vous recontacte.</span></li>
-                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Le jour J, un technicien vous accueille sur le plateau.</span></li>
+                            {% for info in booking_infos %}<li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ info }}</span></li>{% endfor %}
                         </ul>
+                        <p class="small text-muted mb-0">Nous confirmons le créneau et le prix. La réservation est ferme dès réception de l'acompte de 50 %.</p>
                     </div>
                 </div>
             </div>
@@ -258,33 +163,40 @@
 <section class="section section-alt">
     <div class="container">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-            <h2 class="section-title mb-0">Nos autres studios</h2>
-            <a href="{% url 'studio:user_studio_list' %}" class="btn btn-light">Tous les studios <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <h2 class="section-title mb-0">{% if studio.is_on_site %}Les autres décors prêts à tourner{% else %}Autres décors sur mesure{% endif %}</h2>
+            <a href="{% url 'studio:user_studio_list' %}" class="btn btn-light">Tous les décors <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
         <div class="row g-4">
             {% for other in other_studios %}
             <div class="col-md-6 col-lg-4">
-                <article class="ol-card ol-card-hover ol-media-card">
-                    <a href="{% url 'studio:user_studio_detail' other.pk %}" class="ol-media" aria-label="Voir le studio {{ other.name }}">
-                        {% if other.image %}
-                        <img src="{{ other.image.url }}" alt="{{ other.name }}" loading="lazy">
-                        {% else %}
-                        <div class="ol-media-placeholder"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
-                        {% endif %}
-                        <span class="badge-float ol-badge no-dot bg-white text-dark">{{ other.get_studio_type_display }}</span>
-                    </a>
-                    <div class="ol-card-body">
-                        <h3 class="ol-card-title"><a href="{% url 'studio:user_studio_detail' other.pk %}" class="text-ink">{{ other.name }}</a></h3>
-                        <p class="ol-card-text">{{ other.description|default:"Studio professionnel équipé pour vos tournages, podcasts et livestreams."|truncatechars:100 }}</p>
-                        <div class="ol-card-actions">
-                            <a href="{% url 'studio:user_studio_detail' other.pk %}" class="btn btn-light btn-sm">Voir la fiche</a>
-                        </div>
-                    </div>
-                </article>
+                {% include "user/studios/_decor_card.html" with studio=other starting_prices=starting_prices %}
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if gallery|length > 1 %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+    var main = document.getElementById("decor-main-photo");
+    var caption = document.getElementById("decor-photo-caption");
+    var thumbs = document.querySelectorAll(".decor-thumb");
+    thumbs.forEach(function (thumb) {
+        thumb.addEventListener("click", function () {
+            main.src = thumb.getAttribute("data-photo");
+            main.alt = thumb.getAttribute("data-alt");
+            if (caption) caption.textContent = thumb.getAttribute("data-caption");
+            thumbs.forEach(function (t) {
+                t.classList.toggle("is-active", t === thumb);
+                t.setAttribute("aria-pressed", t === thumb ? "true" : "false");
+            });
+        });
+    });
+})();
+</script>
 {% endif %}
 {% endblock %}

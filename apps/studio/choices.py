@@ -46,3 +46,17 @@ class DeliveryDeadlineChoices(models.TextChoices):
     STANDARD = 'STANDARD', 'Standard'
     URGENT = 'URGENT', 'Urgent'
     TO_DISCUSS = 'TO_DISCUSS', 'À discuter'
+
+# ============================================== catalogue des décors (2027) ==============================================
+class CatalogueBlockChoices(models.TextChoices):
+    ON_SITE = "ON_SITE", "Sur place, prêt à tourner"
+    CUSTOM = "CUSTOM", "Décor sur mesure, sur devis"
+
+
+class StudioUsageChoices(models.TextChoices):
+    """Filtres de la page Studios : un décor peut en cocher plusieurs."""
+    SOLO = "SOLO", "Seul"
+    DUO = "DUO", "À deux"
+    GROUP = "GROUP", "En groupe"
+    PODCAST = "PODCAST", "Podcast"
+    INSTITUTIONAL = "INSTITUTIONAL", "Institutionnel"

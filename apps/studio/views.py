@@ -1,6 +1,8 @@
 # apps/studio/views.py
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Prefetch
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .forms import (
@@ -8,8 +10,9 @@ from .forms import (
     EquipmentReservationForm,
     ProjectReservationForm,
 )
-from .models import Reservation, Equipment, Studio
-from .choices import ReservationStatus, EquipmentStatus
+from . import pricing
+from .models import Reservation, Equipment, Studio, StudioPhoto
+from .choices import CatalogueBlockChoices, ReservationStatus, EquipmentStatus, StudioUsageChoices
 from .services import log_reservation_status_change
 from apps.notifications.services import notify_admins_new_reservation
 from apps.notifications.emailing import send_reservation_received_email
@@ -115,14 +118,81 @@ def user_equipment_reserve_view(request, pk):
 # ---------- STUDIOS ----------
 
 def user_studio_list_view(request):
-    studios = Studio.objects.filter(is_active=True).order_by("name")
-    return render(request, "user/studios/list.html", {"studios": studios})
+    studios = list(Studio.objects.public().order_by("position", "name"))
+    on_site = [s for s in studios if s.catalogue_block == CatalogueBlockChoices.ON_SITE]
+    custom = [s for s in studios if s.catalogue_block == CatalogueBlockChoices.CUSTOM]
+    return render(request, "user/studios/list.html", {
+        "studios": studios,
+        "on_site_studios": on_site,
+        "custom_studios": custom,
+        "usage_filters": StudioUsageChoices.choices,
+        "starting_prices": pricing.starting_prices(),
+        "opening": pricing.OPENING,
+    })
 
 
 def user_studio_detail_view(request, pk):
-    studio = get_object_or_404(Studio, pk=pk, is_active=True)
-    others = Studio.objects.filter(is_active=True).exclude(pk=studio.pk)[:3]
-    return render(request, "user/studios/detail.html", {"studio": studio, "other_studios": others})
+    studio = get_object_or_404(Studio.objects.select_related("merged_into"), pk=pk)
+    # Fiche fusionnée dans une autre : son ancienne adresse redirige définitivement.
+    target = studio.merged_into
+    if target is not None and target.is_active and target.merged_into_id is None:
+        return redirect("studio:user_studio_detail", pk=target.pk, permanent=True)
+    if not studio.is_active or target is not None:
+        raise Http404("Studio introuvable")
+
+    others = (
+        Studio.objects.public()
+        .filter(catalogue_block=studio.catalogue_block)
+        .exclude(pk=studio.pk)
+        .order_by("position", "name")[:3]
+    )
+    return render(request, "user/studios/detail.html", {
+        "studio": studio,
+        "gallery": studio.gallery(),
+        "other_studios": others,
+        "starting_prices": pricing.starting_prices(),
+        "opening": pricing.OPENING,
+        "booking_infos": pricing.BOOKING_INFOS,
+    })
+
+
+def studio_album_view(request):
+    """Album photo des décors sur place : un sous-album par décor, dans l'ordre du catalogue."""
+    decors = (
+        Studio.objects.public()
+        .filter(catalogue_block=CatalogueBlockChoices.ON_SITE)
+        .prefetch_related(Prefetch("photos", queryset=StudioPhoto.objects.filter(in_album=True)))
+        .order_by("position", "name")
+    )
+    albums = [{"studio": decor, "photos": decor.gallery()} for decor in decors]
+    albums = [album for album in albums if album["photos"]]
+    return render(request, "user/studios/album.html", {
+        "albums": albums,
+        "photos_count": sum(len(album["photos"]) for album in albums),
+    })
+
+
+def studio_pricing_view(request):
+    """Catalogue et tarifs du studio, avec le calculateur « Trouvez votre prix en trois questions »."""
+    espace_rows = [{"label": d["label"], "prices": pricing.ESPACE_PRICES[d["code"]]} for d in pricing.DURATIONS]
+    tournage_tables = [
+        {"cameras": cameras, "rows": [{"label": d["label"], "prices": table[d["code"]]} for d in pricing.DURATIONS]}
+        for cameras, table in pricing.TOURNAGE_PRICES.items()
+    ]
+    decors = (
+        Studio.objects.public()
+        .filter(catalogue_block=CatalogueBlockChoices.ON_SITE)
+        .order_by("position", "name")
+        .values_list("name", flat=True)
+    )
+    return render(request, "user/studios/pricing.html", {
+        "p": pricing,
+        "price_columns": [t["name"] for t in pricing.TARIFFS[:3]],
+        "espace_rows": espace_rows,
+        "tournage_tables": tournage_tables,
+        "decor_names": list(decors),
+        "calculator": pricing.calculator_data(),
+    })
 
 
 @login_required
@@ -130,7 +200,7 @@ def user_studio_reserve_view(request, pk):
     """
     Redirection vers le formulaire projet complet (studio pré-sélectionné).
     """
-    studio = get_object_or_404(Studio, pk=pk, is_active=True)
+    studio = get_object_or_404(Studio.objects.public(), pk=pk)
     return redirect("studio:user_studio_project_reservation", studio_pk=studio.pk)
 
 
@@ -140,7 +210,7 @@ def user_studio_reserve_view(request, pk):
 def user_project_reservation_create_view(request, studio_pk=None):
     studio = None
     if studio_pk is not None:
-        studio = get_object_or_404(Studio, pk=studio_pk, is_active=True)
+        studio = get_object_or_404(Studio.objects.public(), pk=studio_pk)
 
     if request.method == "POST":
         form = ProjectReservationForm(request.POST, studio=studio)
@@ -178,4 +248,8 @@ def user_project_reservation_create_view(request, studio_pk=None):
             }
         form = ProjectReservationForm(studio=studio, initial=initial)
 
-    return render(request, "user/reservations/project_create.html", {"form": form, "studio": studio})
+    return render(request, "user/reservations/project_create.html", {
+        "form": form,
+        "studio": studio,
+        "starting_prices": pricing.starting_prices(),
+    })

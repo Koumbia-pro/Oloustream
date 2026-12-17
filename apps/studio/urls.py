@@ -10,6 +10,8 @@ from .views import (
     user_studio_detail_view,
     user_studio_reserve_view,
     user_project_reservation_create_view,
+    studio_album_view,
+    studio_pricing_view,
 )
 
 app_name = "studio"
@@ -28,6 +30,8 @@ urlpatterns = [
     path("studios/", user_studio_list_view, name="user_studio_list"),
     path("studios/<int:pk>/", user_studio_detail_view, name="user_studio_detail"),
     path("studios/<int:pk>/reserve/", user_studio_reserve_view, name="user_studio_reserve"),
+    path("decors/", studio_album_view, name="album"),
+    path("tarifs/", studio_pricing_view, name="pricing"),
 
     # Formulaire projet global (optionnel)
     path("reservations/projet/", user_project_reservation_create_view, name="user_project_reservation_create"),

@@ -13,22 +13,54 @@
 <form method="post" enctype="multipart/form-data" class="ol-form" novalidate>
     {% csrf_token %}
     {% include "partials/form_errors.html" %}
+    {{ photos.management_form }}
+    {% if photos.non_form_errors %}<div class="alert alert-danger">{{ photos.non_form_errors }}</div>{% endif %}
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="ol-card ol-card-body">
                 <section class="ol-form-section">
                     <h2 class="ol-form-section-title"><span class="step">1</span> Informations</h2>
-                    <p class="ol-form-section-desc">Nom et description visibles par les clients.</p>
+                    <p class="ol-form-section-desc">Nom et textes visibles par les clients sur la page Studios et la fiche.</p>
                     <div class="row g-3">
                         <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
                         <div class="col-md-3">{% include "partials/field.html" with field=form.code %}</div>
                         <div class="col-md-3">{% include "partials/field.html" with field=form.studio_type %}</div>
+                        <div class="col-md-8">{% include "partials/field.html" with field=form.catalogue_block %}</div>
+                        <div class="col-md-4">{% include "partials/field.html" with field=form.position %}</div>
+                        <div class="col-12">
+                            {% include "partials/field.html" with field=form.tagline %}
+                            <div class="form-text"><span data-char-count="{{ form.tagline.id_for_label }}">{{ form.tagline.value|default:""|length }}</span> caractères (les cartes coupent vers 120).</div>
+                        </div>
                         <div class="col-12">{% include "partials/field.html" with field=form.description %}</div>
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">2</span> Localisation</h2>
+                    <h2 class="ol-form-section-title"><span class="step">2</span> Le décor en un coup d'œil</h2>
+                    <p class="ol-form-section-desc">Ces informations remplacent les tirets sur la fiche et alimentent les filtres.</p>
+                    <div class="row g-3">
+                        <div class="col-md-8">{% include "partials/field.html" with field=form.ideal_for %}</div>
+                        <div class="col-md-4">{% include "partials/field.html" with field=form.seating %}</div>
+                        <div class="col-12">{% include "partials/field.html" with field=form.visible_items %}</div>
+                        <div class="col-12">
+                            <fieldset class="ol-field{% if form.usage_tags.errors %} has-error{% endif %}">
+                                <legend class="form-label fs-6">{{ form.usage_tags.label }}</legend>
+                                <div class="d-flex flex-wrap gap-3">
+                                    {% for choice in form.usage_tags %}
+                                    <div class="form-check">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="form-text">{{ form.usage_tags.help_text }}</div>
+                                {% for error in form.usage_tags.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </fieldset>
+                        </div>
+                    </div>
+                </section>
+                <section class="ol-form-section">
+                    <h2 class="ol-form-section-title"><span class="step">3</span> Localisation</h2>
                     <div class="row g-3">
                         <div class="col-12">{% include "partials/field.html" with field=form.address %}</div>
                         <div class="col-md-6">{% include "partials/field.html" with field=form.city %}</div>
@@ -36,7 +68,7 @@
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">3</span> Dimensions</h2>
+                    <h2 class="ol-form-section-title"><span class="step">4</span> Dimensions</h2>
                     <div class="row g-3">
                         <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.length_m %}</div>
                         <div class="col-6 col-md-3">{% include "partials/field.html" with field=form.width_m %}</div>
@@ -45,14 +77,14 @@
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">4</span> Éclairage</h2>
+                    <h2 class="ol-form-section-title"><span class="step">5</span> Éclairage</h2>
                     <div class="row g-3">
                         <div class="col-12">{% include "partials/field.html" with field=form.lighting_included %}</div>
                         <div class="col-12">{% include "partials/field.html" with field=form.lighting_type %}</div>
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">5</span> Équipements inclus</h2>
+                    <h2 class="ol-form-section-title"><span class="step">6</span> Équipements inclus</h2>
                     <div class="row g-3">
                         <div class="col-md-6">{% include "partials/field.html" with field=form.equip_cameras %}</div>
                         <div class="col-md-6">{% include "partials/field.html" with field=form.equip_microphones %}</div>
@@ -63,7 +95,8 @@
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">6</span> Tarifs</h2>
+                    <h2 class="ol-form-section-title"><span class="step">7</span> Tarif interne (non affiché)</h2>
+                    <p class="ol-form-section-desc">Depuis le catalogue 2027, le prix dépend de la formule et de l'usage de la vidéo, pas du décor : le site affiche les tarifs du catalogue (<a href="{% url 'studio:pricing' %}" target="_blank" rel="noopener">page Tarifs</a>). Ces champs restent pour vos notes internes.</p>
                     <div class="row g-3">
                         <div class="col-md-4">{% include "partials/field.html" with field=form.price_per_hour %}</div>
                         <div class="col-md-4">{% include "partials/field.html" with field=form.price_half_day %}</div>
@@ -73,7 +106,7 @@
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">7</span> Disponibilités</h2>
+                    <h2 class="ol-form-section-title"><span class="step">8</span> Disponibilités</h2>
                     <div class="row g-3">
                         <div class="col-md-6">{% include "partials/field.html" with field=form.opening_hours %}</div>
                         <div class="col-md-6">{% include "partials/field.html" with field=form.opening_days %}</div>
@@ -81,11 +114,54 @@
                     </div>
                 </section>
                 <section class="ol-form-section">
-                    <h2 class="ol-form-section-title"><span class="step">8</span> Capacité</h2>
+                    <h2 class="ol-form-section-title"><span class="step">9</span> Capacité</h2>
                     <div class="row g-3">
                         <div class="col-md-6">{% include "partials/field.html" with field=form.capacity %}</div>
                         <div class="col-md-6">{% include "partials/field.html" with field=form.technicians_required %}</div>
                     </div>
+                </section>
+                <section class="ol-form-section">
+                    <h2 class="ol-form-section-title"><span class="step">10</span> Référencement</h2>
+                    <div class="row g-3">
+                        <div class="col-12">{% include "partials/field.html" with field=form.image_alt %}</div>
+                        <div class="col-12">{% include "partials/field.html" with field=form.meta_description %}</div>
+                    </div>
+                </section>
+                <section class="ol-form-section" id="galerie">
+                    <h2 class="ol-form-section-title"><span class="step">11</span> Galerie et album photo</h2>
+                    <p class="ol-form-section-desc">Photos supplémentaires de la fiche, après l'image principale. Elles sont converties en WebP à l'envoi. Ne publiez que les versions recadrées et validées.</p>
+                    {% for photo_form in photos %}
+                    <div class="studio-photo-row{% if photo_form.errors %} has-error{% endif %}">
+                        {% for hidden in photo_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% for error in photo_form.non_field_errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        <div class="row g-3 align-items-start">
+                            <div class="col-md-3">
+                                {% if photo_form.instance.pk and photo_form.instance.image %}
+                                <img src="{{ photo_form.instance.image.url }}" alt="" class="studio-photo-thumb">
+                                {% else %}
+                                <div class="studio-photo-thumb is-empty"><i class="fa-regular fa-image" aria-hidden="true"></i><span>Nouvelle photo</span></div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <div class="ol-field{% if photo_form.image.errors %} has-error{% endif %}">
+                                            <label class="form-label" for="{{ photo_form.image.id_for_label }}">{% if photo_form.instance.pk %}Remplacer la photo{% else %}Photo{% endif %}</label>
+                                            <input type="file" name="{{ photo_form.image.html_name }}" id="{{ photo_form.image.id_for_label }}" class="form-control" accept="image/*">
+                                            {% for error in photo_form.image.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">{% include "partials/field.html" with field=photo_form.caption %}</div>
+                                    <div class="col-md-4">{% include "partials/field.html" with field=photo_form.position %}</div>
+                                    <div class="col-12">{% include "partials/field.html" with field=photo_form.alt_text %}</div>
+                                    <div class="col-md-6">{% include "partials/field.html" with field=photo_form.in_album %}</div>
+                                    {% if photo_form.instance.pk %}<div class="col-md-6">{% include "partials/field.html" with field=photo_form.DELETE %}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <p class="form-text mb-0">Trois emplacements vides par enregistrement : enregistrez pour en obtenir d'autres.</p>
                 </section>
             </div>
         </div>
@@ -95,6 +171,9 @@
                     <h2 class="h6 mb-3">Statut</h2>
                     {% include "partials/field.html" with field=form.status %}
                     {% include "partials/field.html" with field=form.is_active %}
+                    <div class="ol-divider my-3"></div>
+                    <h2 class="h6 mb-2">Fiche en double ?</h2>
+                    {% include "partials/field.html" with field=form.merged_into %}
                     <div class="ol-divider my-3"></div>
                     <h2 class="h6 mb-3">Image</h2>
                     <img id="studio-image-preview" src="{% if studio.image %}{{ studio.image.url }}{% endif %}" alt="Aperçu de l'image" class="detail-cover mb-2"{% if not studio.image %} hidden{% endif %}>
@@ -107,7 +186,7 @@
                             <label class="form-check-label" for="{{ form.image.id_for_label }}_clear">Supprimer l'image actuelle</label>
                         </div>
                         {% endif %}
-                        <div class="form-text">JPG, PNG ou WebP.</div>
+                        <div class="form-text">JPG, PNG ou WebP, converti en WebP à l'envoi. Format des cartes : 1280 × 800.</div>
                         {% for error in form.image.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                     </div>
                 </div>

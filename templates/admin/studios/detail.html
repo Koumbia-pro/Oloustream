@@ -10,13 +10,14 @@
         <h1>{{ studio.name }}</h1>
         <p class="subtitle">
             <span class="ol-badge status-{{ studio.status }}">{{ studio.get_status_display }}</span>
-            {% if studio.is_active %}<span class="ol-badge status-active ms-1">Visible</span>{% else %}<span class="ol-badge status-inactive ms-1">Masqué</span>{% endif %}
+            {% if studio.merged_into %}<span class="ol-badge status-inactive ms-1">Fusionnée dans {{ studio.merged_into.name }}</span>{% elif studio.is_active %}<span class="ol-badge status-active ms-1">Visible</span>{% else %}<span class="ol-badge status-inactive ms-1">Masqué</span>{% endif %}
+            <span class="ol-badge no-dot ms-1">{{ studio.get_catalogue_block_display }}</span>
             <span class="ms-2">{{ studio.get_studio_type_display }}{% if studio.city %} · {{ studio.city }}{% endif %}</span>
         </p>
     </div>
     <div class="page-actions">
         <a href="{% url 'dashboard:studios_list' %}" class="btn btn-light"><i class="fa-solid fa-arrow-left"></i> Retour</a>
-        {% if studio.is_active %}<a href="{% url 'studio:user_studio_detail' studio.pk %}" class="btn btn-light" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Voir sur le site</a>{% endif %}
+        {% if studio.is_active and not studio.merged_into %}<a href="{% url 'studio:user_studio_detail' studio.pk %}" class="btn btn-light" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Voir sur le site</a>{% endif %}
         <a href="{% url 'dashboard:studios_edit' studio.pk %}" class="btn btn-primary"><i class="fa-regular fa-pen-to-square"></i> Modifier</a>
     </div>
 </div>
@@ -24,14 +25,45 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="ol-card mb-4">
-            <div class="ol-card-header"><h2>Description</h2></div>
+            <div class="ol-card-header"><h2>Présentation</h2></div>
             <div class="ol-card-body">
-                <div class="text-muted">{{ studio.description|default:"Aucune description fournie."|linebreaks }}</div>
+                <dl class="ol-meta">
+                    <dt>Accroche</dt><dd>{{ studio.tagline|default:"—" }}</dd>
+                    <dt>Description</dt><dd>{{ studio.description|default:"Aucune description fournie."|linebreaksbr }}</dd>
+                    <dt>Idéal pour</dt><dd>{{ studio.ideal_for|default:"—" }}</dd>
+                    <dt>Assises</dt><dd>{{ studio.seating|default:"—" }}</dd>
+                    <dt>Mobilier visible</dt><dd>{{ studio.visible_items|default:"—"|linebreaksbr }}</dd>
+                    <dt>Filtres</dt><dd>{{ studio.usage_tag_labels|join:", "|default:"Aucun" }}</dd>
+                    <dt>Ordre</dt><dd>{{ studio.position }}</dd>
+                    <dt>Texte alternatif</dt><dd>{{ studio.image_alt|default:"—" }}</dd>
+                    <dt>Méta-description</dt><dd>{{ studio.meta_description|default:"—" }}</dd>
+                    {% if studio.merged_studios.exists %}<dt>Fiches fusionnées ici</dt><dd>{% for old in studio.merged_studios.all %}n° {{ old.pk }} « {{ old.name }} »{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+                </dl>
             </div>
         </div>
 
         <div class="ol-card mb-4">
-            <div class="ol-card-header"><h2>Tarifs</h2></div>
+            <div class="ol-card-header"><h2>Galerie ({{ studio.photos.count }})</h2><a href="{% url 'dashboard:studios_edit' studio.pk %}#galerie" class="btn btn-light btn-sm">Gérer les photos</a></div>
+            <div class="ol-card-body">
+                {% with photos=studio.photos.all %}
+                {% if photos %}
+                <div class="studio-gallery-grid">
+                    {% for photo in photos %}
+                    <figure>
+                        <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" loading="lazy">
+                        <figcaption>{{ photo.caption|default:"Sans légende" }}{% if not photo.in_album %} · hors album{% endif %}</figcaption>
+                    </figure>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Aucune photo supplémentaire. L'image principale est la seule affichée.</p>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <div class="ol-card mb-4">
+            <div class="ol-card-header"><h2>Tarif interne <small class="text-muted fw-normal">(non affiché sur le site)</small></h2></div>
             <div class="ol-card-body">
                 <dl class="ol-meta">
                     <dt>Par heure</dt><dd>{% if studio.price_per_hour is not None %}<span class="fw-semibold">{{ studio.price_per_hour|floatformat:0|intcomma }} FCFA</span>{% else %}—{% endif %}</dd>
