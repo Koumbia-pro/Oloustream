@@ -897,6 +897,16 @@ body.site { padding-top: var(--ol-header-h); display: flex; flex-direction: colu
 .page-hero .breadcrumb { --bs-breadcrumb-divider-color: #64748B; --bs-breadcrumb-item-active-color: #CBD5E1; margin-bottom: 1rem; font-size: .8125rem; }
 .page-hero .breadcrumb a { color: #94A3B8; }
 .page-hero .breadcrumb a:hover { color: #fff; }
+/* Fil d'Ariane sur les bandeaux photo (Studios, Carrières, Contact…) : texte clair, lisible sur l'image. */
+section[class*="-hero"]:not(.page-hero) .breadcrumb {
+    --bs-breadcrumb-divider-color: rgba(255, 255, 255, .45);
+    --bs-breadcrumb-item-active-color: #fff;
+    font-size: .8125rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+}
+section[class*="-hero"]:not(.page-hero) .breadcrumb a { color: rgba(255, 255, 255, .75); text-decoration: none; }
+section[class*="-hero"]:not(.page-hero) .breadcrumb a:hover,
+section[class*="-hero"]:not(.page-hero) .breadcrumb a:focus-visible { color: #fff; text-decoration: underline; }
 .page-hero-light { background: var(--ol-surface); border-bottom: 1px solid var(--ol-border); }
 .page-hero-light::before { display: none; }
 .page-hero-light h1 { color: var(--ol-ink); }
@@ -1347,7 +1357,9 @@ body.site:not(.mockup-home) .ol-chip:hover { color: #fff; background: #ef2b1f; b
 
 /* ---------- Page Studios : expérience avant réservation ---------- */
 .studios-page .site-main { overflow: hidden; }
-.studios-hero { min-height: 620px; display: flex; align-items: flex-end; position: relative; overflow: hidden; background: #080607; padding: 7rem 0 5rem; }
+.studios-hero { min-height: 620px; display: flex; align-items: flex-end; position: relative; overflow: hidden; background: #080607; padding: 7rem 0 2.5rem; }
+/* Le bandeau se fond dans le fond de page : une marge réduite suffit avant les prix, sinon une bande vide apparaît. */
+.section.studios-catalogue { padding-top: 2.5rem; }
 .studios-hero-media { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,6,7,.08), #080607 94%), linear-gradient(90deg, rgba(8,6,7,.9), rgba(8,6,7,.12)), url('../img/maquette-hero-000.jpg') center/cover; animation: about-hero-drift 15s ease-in-out infinite alternate; }
 .studios-hero-content { position: relative; z-index: 1; }
 .studios-hero h1 { max-width: 800px; color: #fff; font-size: clamp(2.7rem, 6.5vw, 5rem); text-transform: uppercase; letter-spacing: -.045em; }
